@@ -4,6 +4,20 @@
 
 DevWrapped turns a developer's GitHub activity into an interactive annual story: contribution analytics, a project universe, evidence-backed technology signals, an AI-generated builder-style recap, and shareable cards with a public report link.
 
+## AI implementation instructions — start here
+
+If you are an AI coding agent working on the next major DevWrapped implementation, do not begin by guessing from the screenshots or immediately changing code.
+
+1. Read the root [`AGENTS.md`](AGENTS.md). It contains mandatory instructions for coding agents.
+2. Read the complete [DevWrapped 2026 Master Product & Implementation Brief](docs/DEVWRAPPED_IMPLEMENTATION_MASTER_PLAN.md). This is the main product, design, interaction, data, security and acceptance specification.
+3. Read [Approved Design References](docs/design-references/README.md) and inspect every available original image in `docs/design-references/` individually.
+4. Inspect the current source code, backend, GitHub integration, tests and setup instructions.
+5. Implement the complete experience in the existing application, preserve working functionality, run tests/build and report the actual results.
+
+**Visual reference commit:** [b269f223c3f14715a380f419f48bc0028c253b6d](https://github.com/emmy16-glitch/DevWrapped/commit/b269f223c3f14715a380f419f48bc0028c253b6d)
+
+Do not stop after writing a plan. The master brief requires implementation and verification.
+
 ## Product experience
 
 - GitHub OAuth sign-in with a short-lived, encrypted, HTTP-only session cookie.
@@ -19,6 +33,8 @@ DevWrapped turns a developer's GitHub activity into an interactive annual story:
 - Opt-in public report publishing at `/wrapped/:id`; visitors can explore the full report without signing in.
 - Public reports can be unpublished by their owner.
 - Report generation is rate-limited to six requests per visitor IP/domain per minute to protect AI usage.
+
+The next implementation phase is specified in [the master brief](docs/DEVWRAPPED_IMPLEMENTATION_MASTER_PLAN.md). The illustrated fantasy journey is a storytelling presentation, not a game: no rewards, XP, coins, quests or competitive score mechanics.
 
 ## Local setup
 
