@@ -90,7 +90,7 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
                 {otherContributions > 0 && <span><b>{fmt(otherContributions)}</b> other contributions</span>}
                 {classified > mo.total && <span className="fine tight">GitHub's type totals can differ from the contribution-calendar total.</span>}
               </p>
-            ) : strip ? <p className="fine tight">GitHub did not return a complete contribution-type breakdown for this month; the total above comes from the contribution calendar.</p> : null}
+            ) : ready ? <p className="fine tight">GitHub did not return a complete contribution-type breakdown for this month; the total above comes from the contribution calendar.</p> : null}
           </>
         )}
 
