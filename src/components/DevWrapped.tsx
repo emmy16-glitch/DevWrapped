@@ -187,7 +187,9 @@ export default function DevWrapped({ initialReport, publicMode = false, loadErro
           onMonth={(m) => navigate("chapter", m)} onMap={() => navigate("map", month)} onShare={openShare} onRepo={setRepoName} onFinish={openShare} />
       )}
       {screen === "share" && (
-        <ShareStudio report={report} publicMode={publicMode} isOwner={isOwner} onBack={leaveShare}
+        <ShareStudio report={report} publicMode={publicMode} isOwner={isOwner}
+          shareView={shareFrom.current.screen === "chapter" || shareFrom.current.screen === "map" ? shareFrom.current.screen : "overview"}
+          shareMonth={shareFrom.current.month} onBack={leaveShare}
           onPatch={(p) => setReport((r) => (r ? { ...r, ...p } : r))} onUnpublish={unpublish} />
       )}
       {notice && <p className="toast" role="alert">{notice}<button type="button" onClick={() => setNotice(null)} aria-label="Dismiss message">×</button></p>}
