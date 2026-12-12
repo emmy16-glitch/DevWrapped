@@ -16,7 +16,7 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
   const inQuietStart = quietStartEnd >= 0 && month <= quietStartEnd;
   const previousMonth = Math.max(0, (() => { let target = month - 1; while (target > 0 && report.monthly[target].available && report.monthly[target].total === 0) target--; return target; })());
   const nextMonth = Math.min(11, (() => { let target = month + 1; while (target < 11 && report.monthly[target].available && report.monthly[target].total === 0) target++; return target; })());
-  const [open, setOpen] = useState({ projects: true, skills: false, commits: false, changes: false });
+  const [open, setOpen] = useState({ projects: true, skills: true, commits: false, changes: false });
   const toggle = (k: keyof typeof open) => setOpen((o) => ({ ...o, [k]: !o[k] }));
   const mo = ch.mo;
   const ready = ch.state === "active";
