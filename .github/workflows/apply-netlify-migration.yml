@@ -61,7 +61,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          rm -f .github/workflows/apply-netlify-migration.yml
+          # Preserve the existing CI workflow; the GitHub App token cannot change workflow files.
+          git checkout "$GITHUB_SHA" -- .github/workflows/ci.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
