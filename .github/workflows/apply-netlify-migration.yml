@@ -44,18 +44,11 @@ jobs:
           tar -xJf "$ARCHIVE" -C .
           rm -rf migration
 
-      - name: Print migration validation context
-        shell: bash
+      - name: Apply audited React and Next.js lint fixes
         run: |
           set -euo pipefail
-          echo '--- package.json ---'
-          cat package.json
-          for f in src/components/DevWrapped.tsx src/components/ShareStudio.tsx src/components/ui.tsx; do
-            echo "--- $f ---"
-            if test -f "$f"; then nl -ba "$f" | sed -n '1,240p'; else echo "MISSING"; fi
-          done
-          echo '--- source tree ---'
-          find src -maxdepth 3 -type f | sort | head -200
+          node .github/scripts/fix-migration-lint.mjs
+          rm -f .github/scripts/fix-migration-lint.mjs
 
       - name: Install dependencies and validate the migrated application
         env:
