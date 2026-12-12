@@ -6,6 +6,7 @@ on:
       - migration/netlify-nextjs-ui
     paths:
       - migration/devwrapped-netlify-migration.tar.xz
+      - migration/README.md
 
 permissions:
   contents: write
