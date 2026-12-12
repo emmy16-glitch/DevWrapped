@@ -133,7 +133,11 @@ export default function DevWrapped({ initialReport, publicMode = false, loadErro
 
   const retry = () => { if (lastReq.current) void run(lastReq.current.body, lastReq.current.mode, lastReq.current.login); else runDemo(); };
   const cancel = () => { clearRun(); setAnalysis(null); setScreen("welcome"); window.history.replaceState({ dw: true, screen: "welcome" }, ""); };
-  const logout = async () => { try { await fetch("/api/auth/logout", { method: "POST" }); } catch { /* ignore */ } setMe(null); };
+  const logout = async () => {
+    try { await fetch("/api/auth/logout", { method: "POST" }); } catch { /* ignore */ }
+    setMe(null);
+    if (!publicMode) { setReport(null); setAnalysis(null); setScreen("welcome"); window.history.pushState({ dw: true, screen: "welcome" }, "", "/"); }
+  };
 
   const isOwner = Boolean(me?.login && report && me.login.toLowerCase() === report.user.login.toLowerCase());
 
@@ -179,7 +183,7 @@ export default function DevWrapped({ initialReport, publicMode = false, loadErro
       {screen === "overview" && (
         <Overview report={report} publicMode={publicMode} isOwner={isOwner}
           onBack={() => { setScreen("welcome"); setReport(publicMode ? report : null); window.history.pushState({ dw: true, screen: "welcome" }, ""); }}
-          onJourney={() => navigate("map", month)} onShare={openShare} onStory={() => setStory(true)} onRepo={setRepoName} onUnpublish={confirmUnpublish} />
+          onJourney={() => navigate("map", month)} onShare={openShare} onStory={() => setStory(true)} onRepo={setRepoName} onUnpublish={confirmUnpublish} onLogout={logout} />
       )}
       {screen === "map" && <JourneyMap report={report} month={month} onActive={onActive} onOpen={(m) => navigate("chapter", m)} onBack={() => navigate("overview")} onShare={openShare} />}
       {screen === "chapter" && (
