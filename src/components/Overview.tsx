@@ -8,7 +8,7 @@ import { Avatar, Cloud, Counter, FloatChip, GitHubMark, Icon, IconButton, Logo, 
 const LANG_COLORS: Record<string, string> = { TypeScript: "#3178c6", JavaScript: "#f1c40f", Python: "#3fa34d", Rust: "#b7410e", Go: "#00add8", Java: "#e76f00", Ruby: "#cc342d", PHP: "#777bb3", Swift: "#f05138", Kotlin: "#a97bff", HTML: "#e34c26", CSS: "#7b3fe4" };
 const TL_ICONS = ["sparkle", "bolt", "branch", "star"];
 
-export function Overview({ report, publicMode, isOwner, onBack, onJourney, onShare, onStory, onRepo, onUnpublish, onLogout }: {
+export function Overview({ report, publicMode, isOwner, hasSession, onBack, onJourney, onShare, onStory, onRepo, onUnpublish, onLogout }: {
   report: Report; publicMode: boolean; isOwner: boolean; hasSession: boolean;
   onBack: () => void; onJourney: () => void; onShare: () => void; onStory: () => void; onRepo: (name: string) => void; onUnpublish: () => void; onLogout: () => void;
 }) {
