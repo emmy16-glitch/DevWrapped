@@ -442,3 +442,104 @@ a { color: inherit; }
 
 .boot-screen { min-height: 100dvh; display: grid; place-items: center; align-content: center; gap: 16px; padding: 24px; color: #fff; font: 700 1.05rem system-ui, sans-serif; text-align: center; background: radial-gradient(circle at 50% 36%, #7e5aff 0, #2b75dc 35%, #12366f 100%); }
 .boot-orb { width: 46px; height: 46px; border: 4px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+
+
+/* ───────────── Judge-readiness polish ───────────── */
+/* Keep fixed host badges and device safe areas clear of the app's primary actions. */
+.stage { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
+.map-dock { bottom: calc(88px + env(safe-area-inset-bottom)); }
+.progress-panel { position: static; margin-bottom: 28px; }
+.share-actions { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+.studio .stage { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+
+/* Chronological map header: a compact count replaces twelve loose month dots. */
+.map-hud { gap: 7px; padding: 8px 10px; }
+.hud-mid { justify-content: flex-start; gap: 10px; }
+.hud-progress { min-width: 0; gap: 3px; }
+.hud-title { color: #fff; font-size: .78rem; font-weight: 800; line-height: 1.1; }
+.hud-count { color: rgba(255,255,255,.92); font-size: .68rem; line-height: 1.1; white-space: nowrap; }
+.hud-progress-track { display: block; width: min(150px, 100%); height: 5px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.28); }
+.hud-progress-track i { display: block; height: 100%; border-radius: inherit; background: #ffe36e; transition: width .3s ease; }
+.node-disc { transition: transform .25s ease, filter .25s ease; transform-origin: center; }
+.node.quiet-group .node-disc { width: 96%; aspect-ratio: 2.8; }
+.node.quiet-group .node-disc b { font-size: .78em; }
+.node.quiet-group .node-disc small { font-size: .42em; }
+.node.quiet-group { opacity: .92; }
+.mf, .petal { pointer-events: none; cursor: default; }
+
+/* The archetype and featured projects should use the available width on phones. */
+.ar-body { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+.ar-art { width: 72px; height: 72px; }
+.archetype h2 { text-transform: capitalize; overflow-wrap: anywhere; }
+.repo-contribution-count { display: block; margin-top: 5px; color: var(--purple-d); font-weight: 800; }
+.data-trust { margin-top: 18px; }
+.data-trust summary { font-weight: 800; }
+.data-trust p { line-height: 1.55; }
+
+/* Clear, above-the-fold entry choices and consent-before-submit order. */
+.welcome-stage { padding-top: 18px; }
+.welcome-spacer { display: none !important; }
+.welcome-cta { max-width: 560px; margin-inline: auto; gap: 11px; }
+.welcome-cta > .btn, .lookup-submit, .demo-link { width: 100%; justify-content: center; }
+.lookup { display: grid; gap: 9px; }
+.lookup-field { border-radius: 18px; padding: 6px 16px; }
+.lookup-field input { height: 50px; }
+.lookup-submit { min-height: 54px; border-radius: 18px; }
+.lookup-timing { margin: 0; color: #fff; font-size: .78rem; line-height: 1.4; text-align: center; text-shadow: 0 1px 4px rgba(10,20,70,.7); }
+.demo-link { min-height: 52px; }
+.consent { font-size: .8rem; line-height: 1.45; }
+.or-line { font-size: .95rem; margin: 2px 0; }
+
+/* One progress system, with truthful labels for OAuth, public lookup and demo. */
+.stage-pills { display: none !important; }
+.pp-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin-top: 12px; }
+.pp-steps li { min-width: 0; font-size: .82rem; line-height: 1.3; }
+.pp-steps li.active { color: #ffe36e; font-weight: 800; }
+.analysis-time { margin: 10px 0 0; color: rgba(255,255,255,.9); font-size: .8rem; line-height: 1.4; }
+
+/* Chapter navigation has one control row, not multiple competing month selectors. */
+.journey-strip, .ch-progress { display: none !important; }
+.chapter-counter { margin: 14px 0 0; color: #fff; text-align: center; font-size: .8rem; font-weight: 700; text-shadow: 0 1px 4px rgba(10,30,90,.8); }
+.mini-stats.breakdown { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.82); }
+.mini-stats.breakdown span { white-space: nowrap; }
+.quiet-month { margin-top: 12px; }
+
+/* Repository chart values and unambiguous month labels. */
+.rm-bars { height: 126px; }
+.rm-bars span { min-width: 0; justify-content: flex-end; gap: 2px; }
+.rm-bars b { max-width: 100%; color: var(--purple-d); font-size: .56rem; line-height: 1; overflow: hidden; text-overflow: ellipsis; }
+.rm-bars small { font-size: .56rem; white-space: nowrap; }
+
+/* Better canvas previews and no clipping of long technology names. */
+.preview-frame { max-width: calc(100% - 20px); }
+.preview-frame canvas { max-height: 68dvh; object-fit: contain; }
+.share-link-hint { grid-column: 1 / -1; margin: 0; padding: 12px 14px; text-align: center; border-radius: 16px; background: rgba(255,255,255,.12); }
+.reveal-stage { align-items: center; text-align: center; }
+.reveal-stage .gift, .reveal-stage .reveal-card { margin-inline: auto; }
+
+@media (max-width: 560px) {
+  .stage { padding-inline: 14px; }
+  .map-hud { padding: 7px 8px; }
+  .hud-mid { gap: 6px; }
+  .hud-mid .logo { display: none; }
+  .hud-progress { flex: 1; }
+  .hud-progress-track { width: 104px; }
+  .hud-title { font-size: .7rem; }
+  .hud-count { font-size: .62rem; }
+  .map-dock { bottom: calc(84px + env(safe-area-inset-bottom)); max-width: calc(100% - 16px); gap: 6px; }
+  .dock-text { font-size: .76rem; }
+  .dock-open { min-height: 42px; padding-inline: 10px; font-size: .78rem; }
+  .ar-body { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; }
+  .ar-art { width: 54px; height: 54px; border-radius: 16px; font-size: 1rem; }
+  .archetype h2 { font-size: clamp(1.35rem, 6vw, 1.8rem); }
+  .pp-steps { grid-template-columns: 1fr; }
+  .preview-frame canvas { max-height: 64dvh; }
+  .rm-bars { gap: 2px; padding: 6px; }
+  .rm-bars b, .rm-bars small { font-size: .48rem; }
+}
+@media (max-width: 380px) {
+  .hud-progress-track { width: 76px; }
+  .map-dock { bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .dock-text { max-width: 94px; }
+  .dock-open { padding-inline: 8px; }
+}
