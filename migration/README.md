@@ -1,5 +1,11 @@
 # Migration bundle
 
-The one-time workflow in `.github/workflows/apply-netlify-migration.yml` listens for files added under `migration/payload/`. It concatenates the base64 parts, verifies the SHA-256 of the original archive, extracts the Netlify/Next.js migration, runs the full test/typecheck/lint/build suite, and commits the resulting application to this branch.
+Upload the supplied `devwrapped-netlify-migration.tar.xz` archive into this folder on branch `migration/netlify-nextjs-ui`.
 
-This directory is temporary and is removed by the workflow after a successful migration. The migration branch is isolated from `main`; do not merge it until the deploy preview and checks have been reviewed.
+Expected SHA-256:
+
+`8a94b5ad941d67c2992c3ffc0f1b1f89abdb78b137699b15ec1d870151c9a865`
+
+After the archive is committed, the one-time workflow will verify it, extract the Next.js + Netlify migration, run tests, typecheck, lint and a production build, then commit the migrated source to this branch. The workflow removes the temporary archive and its own installer file after a successful run.
+
+Do not upload the archive to `main`. Keep the migration isolated until its deploy preview and checks have been reviewed.
