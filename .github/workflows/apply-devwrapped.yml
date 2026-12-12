@@ -5,6 +5,7 @@ on:
       - feat/interactive-devwrapped-journey
     paths:
       - .automation/devwrapped-implementation.zip
+      - tests/story.test.js
 permissions:
   contents: write
 jobs:
