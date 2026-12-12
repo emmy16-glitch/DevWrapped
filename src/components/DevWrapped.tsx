@@ -181,7 +181,7 @@ export default function DevWrapped({ initialReport, publicMode = false, loadErro
       {screen === "analysis" && analysis && <Analysis state={analysis} onRetry={retry} onBack={cancel} />}
       {screen === "reveal" && <Reveal report={report} onBegin={() => navigate("overview")} onSkip={() => navigate("map", month)} />}
       {screen === "overview" && (
-        <Overview report={report} publicMode={publicMode} isOwner={isOwner}
+        <Overview report={report} publicMode={publicMode} isOwner={isOwner} hasSession={Boolean(me?.login)}
           onBack={() => { setScreen("welcome"); setReport(publicMode ? report : null); window.history.pushState({ dw: true, screen: "welcome" }, ""); }}
           onJourney={() => navigate("map", month)} onShare={openShare} onStory={() => setStory(true)} onRepo={setRepoName} onUnpublish={confirmUnpublish} onLogout={logout} />
       )}
