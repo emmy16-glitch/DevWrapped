@@ -8,9 +8,9 @@ import { Avatar, Cloud, Counter, FloatChip, GitHubMark, Icon, IconButton, Logo, 
 const LANG_COLORS: Record<string, string> = { TypeScript: "#3178c6", JavaScript: "#f1c40f", Python: "#3fa34d", Rust: "#b7410e", Go: "#00add8", Java: "#e76f00", Ruby: "#cc342d", PHP: "#777bb3", Swift: "#f05138", Kotlin: "#a97bff", HTML: "#e34c26", CSS: "#7b3fe4" };
 const TL_ICONS = ["sparkle", "bolt", "branch", "star"];
 
-export function Overview({ report, publicMode, isOwner, onBack, onJourney, onShare, onStory, onRepo, onUnpublish }: {
+export function Overview({ report, publicMode, isOwner, onBack, onJourney, onShare, onStory, onRepo, onUnpublish, onLogout }: {
   report: Report; publicMode: boolean; isOwner: boolean;
-  onBack: () => void; onJourney: () => void; onShare: () => void; onStory: () => void; onRepo: (name: string) => void; onUnpublish: () => void;
+  onBack: () => void; onJourney: () => void; onShare: () => void; onStory: () => void; onRepo: (name: string) => void; onUnpublish: () => void; onLogout: () => void;
 }) {
   const first = (report.user.name || report.user.login).split(/\s+/)[0];
   const stars = report.publicSummary?.stars ?? report.repos.reduce((a, r) => a + (r.stars || 0), 0);
@@ -34,7 +34,7 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
         <div className="topbar">
           {publicMode ? <IconButton icon="back" label="Create your own Wrapped" href="/" /> : <IconButton icon="back" label="Back to start" onClick={onBack} />}
           <Logo small />
-          <IconButton icon="share" label="Open share studio" onClick={onShare} />
+          <div className="topbar-actions"><IconButton icon="share" label="Open share studio" onClick={onShare} />{isOwner && <IconButton icon="log-out" label="Log out of GitHub" onClick={onLogout} />}</div>
         </div>
 
         {publicMode && (
