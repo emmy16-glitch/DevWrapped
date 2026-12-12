@@ -511,6 +511,8 @@ a { color: inherit; }
 .rm-bars small { font-size: .56rem; white-space: nowrap; }
 
 /* Better canvas previews and no clipping of long technology names. */
+.modal-scrim { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+.modal { max-height: min(82dvh, 780px); }
 .preview-frame { max-width: calc(100% - 20px); }
 .preview-frame canvas { max-height: 68dvh; object-fit: contain; }
 .share-link-hint { grid-column: 1 / -1; margin: 0; padding: 12px 14px; text-align: center; border-radius: 16px; background: rgba(255,255,255,.12); }
