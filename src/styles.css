@@ -546,3 +546,11 @@ a { color: inherit; }
   .dock-text { max-width: 94px; }
   .dock-open { padding-inline: 8px; }
 }
+
+.topbar-actions { display: flex; align-items: center; justify-self: end; gap: 6px; min-width: 0; }
+.all-projects { margin-top: 12px; border-top: 1px solid rgba(120, 90, 190, .18); }
+.all-projects summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 8px 8px; color: var(--purple-d); font-weight: 800; cursor: pointer; list-style: none; }
+.all-projects summary::-webkit-details-marker { display: none; }
+.all-projects summary svg { flex: 0 0 auto; transition: transform .2s ease; }
+.all-projects[open] summary svg { transform: rotate(180deg); }
+.all-repo-rows { margin-top: 8px; }
