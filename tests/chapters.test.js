@@ -22,6 +22,20 @@ test('monthly build is calendar-based, covers all twelve months and flags future
   assert.equal(monthly[0].commits, null, 'no repository-level data must stay null, not zero');
 });
 
+test('monthly totals preserve repository contributions and omit oversized generated commit highlights', () => {
+  const days = [{ date: '2026-01-01', contributionCount: 3 }, { date: '2026-02-01', contributionCount: 7 }];
+  const raw = { complete: true, byMonth: { 0: { commits: 1, pullRequests: 0, issues: 0, reviews: 0, repositoryContributions: 2, repos: [] } } };
+  const keyCommits = { complete: true, byMonth: { 0: [
+    { oid: 'generated', additions: 26000, deletions: 0, date: '2026-01-02' },
+    { oid: 'normal', additions: 300, deletions: 20, date: '2026-01-03' },
+  ] } };
+  const monthly = buildMonthly({ days, raw, keyCommits, repos: [], asOf: '2026-03-01' });
+  assert.equal(monthly[0].repositoryContributions, 2);
+  assert.deepEqual(monthly[0].keyCommits.map((commit) => commit.oid), ['normal']);
+  const report = { monthly };
+  assert.match(chapter(report, 0).insight, /30% of your recorded contributions/);
+});
+
 test('chapters never invent activity for future or empty months', () => {
   const r = { stats: { total: 6 }, monthly: buildMonthly({ days: [{ date: '2026-01-03', contributionCount: 6 }], repos: [], asOf: '2026-03-10' }) };
   assert.equal(monthState(r, 0), 'active');
