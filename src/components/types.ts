@@ -31,7 +31,7 @@ export type Report = {
 export type Chapter = {
   index: number; number: number; name: string; short: string; state: "future" | "empty" | "active";
   mo: Monthly; prev: Monthly | null; delta: number | null; title: string; narrative: string; insight: string;
-  repos: MonthRepo[]; skills: Skill[]; stack?: string | null;
+  repos: MonthRepo[]; skills: Skill[]; stack?: string | null; asOf?: string;
 };
 export type Screen = "welcome" | "analysis" | "reveal" | "overview" | "map" | "chapter" | "share";
 export type StageEvent = { type: "stage"; stage: string; user?: Report["user"]; repos?: { name: string; description: string; language: string | null; stars: number; visibility: string }[]; total?: number };

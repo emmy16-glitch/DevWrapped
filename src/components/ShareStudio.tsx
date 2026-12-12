@@ -197,10 +197,11 @@ export function ShareStudio({ report, publicMode, isOwner, shareView = "overview
           <button type="button" className="btn btn-pink" onClick={download}><Icon name="download" size={20} /> Download PNG</button>
           {publicUrl ? links.map((l) => <a key={l.id} className={`btn ${l.cls}`} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<span className="sr-only"> (opens in a new tab)</span></a>) : <p className="fine share-link-hint">Publish to create a direct report link. You can still download the image and copy its caption now.</p>}
           {publicUrl && <button type="button" className="btn btn-purple" onClick={() => copy(shareUrl, "Link")}><Icon name="link" size={20} /> Copy Link</button>}
-          <button type="button" className="btn btn-glass" onClick={() => copy(`${caption} ${shareUrl}`, "Caption")}><Icon name="copy" size={20} /> Copy caption</button>
+          <button type="button" className="btn btn-glass" onClick={() => copy(shareUrl ? `${caption} ${shareUrl}` : caption, "Caption")}><Icon name="copy" size={20} /> Copy caption</button>
           {canNative && publicUrl && <button type="button" className="btn btn-glass" onClick={nativeShare}><Icon name="share" size={20} /> Share via device</button>}
         </div>
-        <p className="fine center">A downloaded image cannot contain a clickable link, so post it with the link and caption above.</p>
+        <p className="fine center">A downloaded image cannot contain a clickable link, so post it together with the copied caption{publicUrl ? " and public link" : ""}.</p>
+        <p className="trust-line">{report.sample ? "Fictional demo data · invented repositories and counts" : report.ai ? "Real GitHub data · AI-written summaries · Demo is fictional" : "Real GitHub data · Evidence-based summaries · Demo is fictional"}</p>
         <p className={`flash ${msg ? (msg.ok ? "ok" : "bad") : ""}`} role="status" aria-live="polite">{msg?.text}</p>
       </div>
     </div>

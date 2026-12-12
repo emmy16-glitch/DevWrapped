@@ -53,7 +53,7 @@ export function RepoModal({ report, name, month, onClose }: { report: Report; na
           <button type="button" ref={closeBtn} className="round-btn round-soft" onClick={close} aria-label="Close repository details"><Icon name="close" /></button>
         </header>
         <div className="rm-body">
-          <p className="rm-desc">{description || "This repository has no description."}</p>
+          {description && <p className="rm-desc">{description}</p>}
           <div className="rm-chips">
             {language && <span className="tag">{language}</span>}
             {category && category !== "Other" && <span className="tag" title="Rule-based from public metadata">{category}</span>}
@@ -85,18 +85,20 @@ export function RepoModal({ report, name, month, onClose }: { report: Report; na
             ) : <p className="empty light">Monthly repository counts were not available for this report.</p>}
           </section>
 
-          <section aria-label="Technology stack">
-            <h3>Technology signals</h3>
-            {techs.length ? <div className="rm-chips">{techs.map((t) => <span key={t.name} className="tag stack-tag" title={t.evidence.filter((e) => e.repo === name).map((e) => e.signal).join(", ")}>{t.name}</span>)}</div> : <p className="empty light">No technology signals were detected from this repository&rsquo;s public metadata.</p>}
-            <p className="fine tight">From the primary language and <em>current</em> dependency files. Not proof of mastery or of when anything was learned.</p>
-          </section>
+          {techs.length > 0 && (
+            <section aria-label="Technology stack">
+              <h3>Technology signals</h3>
+              <div className="rm-chips">{techs.map((t) => <span key={t.name} className="tag stack-tag" title={t.evidence.filter((e) => e.repo === name).map((e) => e.signal).join(", ")}>{t.name}</span>)}</div>
+              <p className="fine tight">From the primary language and <em>current</em> dependency files. Not proof of mastery or of when anything was learned.</p>
+            </section>
+          )}
 
-          <section aria-label="Key moments">
-            <h3>Key moments</h3>
-            {moments.length ? (
-              <ul className="rm-moments">{moments.slice(-5).map((c) => <li key={c.oid}><a href={c.url} target="_blank" rel="noopener noreferrer"><code>{c.oid.slice(0, 7)}</code><span><b>{c.message}</b><small>{prettyDate(c.date)} · +{fmt(c.additions)} −{fmt(c.deletions)}</small></span></a></li>)}</ul>
-            ) : <p className="empty light">No dated commit highlights were retrieved for this repository.</p>}
-          </section>
+          {moments.length > 0 && (
+            <section aria-label="Key moments">
+              <h3>Key moments</h3>
+              <ul className="rm-moments">{moments.slice(-5).map((c) => <li key={c.oid}><a href={c.url} target="_blank" rel="noopener noreferrer"><span><b>{c.message}</b><small>{prettyDate(c.date)} · +{fmt(c.additions)} −{fmt(c.deletions)}</small></span></a></li>)}</ul>
+            </section>
+          )}
         </div>
         <footer className="rm-foot">
           <button type="button" className="btn btn-ghost" onClick={close}>Close</button>

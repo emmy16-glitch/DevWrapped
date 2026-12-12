@@ -2,9 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { MONTHS, SHORT, chapter, weekLabels } from "../../lib/chapters.js";
 import type { Chapter, MonthRepo, Report } from "./types";
-import { Cloud, Icon, IconButton, Logo, Mascot, Section, compact, fmt, prettyDate } from "./ui";
+import { Cloud, Icon, IconButton, Logo, Mascot, Section, compact, fmt, prettyDate, LANG_COLORS } from "./ui";
 
-const LANG_COLORS: Record<string, string> = { TypeScript: "#3178c6", JavaScript: "#f1c40f", Python: "#3fa34d", Rust: "#b7410e", Go: "#00add8", Java: "#e76f00", Ruby: "#cc342d", PHP: "#777bb3", Swift: "#f05138", Kotlin: "#a97bff", HTML: "#e34c26", CSS: "#7b3fe4" };
 
 export function ChapterView({ report, month, paused, onMonth, onMap, onShare, onRepo, onFinish }: {
   report: Report; month: number; paused: boolean;
@@ -69,7 +68,17 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
         {ch.state === "future" ? (
           <div className="glass notice-card"><Icon name="hourglass" size={30} /><p>{ch.insight}</p></div>
         ) : ch.state === "empty" ? (
-          <div className="glass notice-card quiet-month"><Icon name="calendar" size={30} /><p>This is a quiet month on GitHub. Work outside GitHub or in private repositories may not appear in this public activity view.</p></div>
+          <div className="glass notice-card quiet-month">
+            <Icon name="calendar" size={30} />
+            <div>
+              <p>This is a quiet month on GitHub. Work outside GitHub or in private repositories may not appear in this public activity view.</p>
+              {firstActiveMonth > month && (
+                <button type="button" className="btn btn-pink btn-sm quiet-skip" onClick={() => onMonth(firstActiveMonth)}>
+                  Skip to {MONTHS[firstActiveMonth]}, your first active month <Icon name="arrow" size={16} />
+                </button>
+              )}
+            </div>
+          </div>
         ) : (
           <>
             <div className="bubbles" role="list" aria-label={`${ch.name} statistics`}>
@@ -87,6 +96,7 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
                 <span><b>{fmt(mo.reviews)}</b> {mo.reviews === 1 ? "review" : "reviews"}</span>
                 {(mo.repositoryContributions ?? 0) > 0 && <span><b>{fmt(mo.repositoryContributions)}</b> repository contributions</span>}
                 {otherContributions > 0 && <span><b>{fmt(otherContributions)}</b> other contributions</span>}
+                {classified <= mo.total && <span className="breakdown-total">= <b>{fmt(mo.total)}</b> calendar total</span>}
                 {classified > mo.total && <span className="fine tight">GitHub's type totals can differ from the contribution-calendar total.</span>}
               </p>
             ) : ready ? <p className="fine tight">GitHub did not return a complete contribution-type breakdown for this month; the total above comes from the contribution calendar.</p> : null}
@@ -139,7 +149,7 @@ function ProjectsCarousel({ mo, repos, onRepo, hidden = false }: { mo: Chapter["
           <li key={r.name} className={`pcard tint-${i % 3}`}>
             <button type="button" onClick={() => onRepo(r.name)} aria-label={`Open details for ${r.name}`}>
               <span className="pc-top"><span className={`repo-ico tone-${["blue", "purple", "teal"][i % 3]}`}>{(r.name.split("/")[1] || r.name)[0].toUpperCase()}</span><b>{r.name.split("/")[1] || r.name}</b></span>
-              <span className="pc-desc">{r.description || "No description provided."}</span>
+              {r.description && <span className="pc-desc">{r.description}</span>}
               <span className="pc-tags">
                 {r.language && <span className="tag"><i style={{ background: LANG_COLORS[r.language] || "#8a7bd8" }} />{r.language}</span>}
                 <span className="tag ok"><Icon name="check" size={12} /> {fmt(r.commits)} commit{r.commits === 1 ? "" : "s"}</span>
@@ -202,7 +212,6 @@ function Commits({ ch, hidden = false }: { ch: Chapter; hidden?: boolean }) {
         {list.map((c) => (
           <li key={c.oid}>
             <a href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.message} in ${c.repo}, ${c.additions} additions, ${c.deletions} deletions. Opens on GitHub.`}>
-              <code>{c.oid.slice(0, 7)}</code>
               <span className="cm"><b>{c.message || "(no message)"}</b><small>{c.repo} · {prettyDate(c.date)}</small></span>
               <span className="diff"><i className="add">+{fmt(c.additions)}</i><i className="del">−{fmt(c.deletions)}</i></span>
               <Icon name="external" size={16} />
@@ -247,7 +256,7 @@ function Changes({ ch }: { ch: Chapter }) {
           {curW.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={4} className="pt cur" />)}
           {prevW && prevW.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={3.2} className="pt prev" />)}
         </svg>
-        <p className="fine tight">Weeks are day 1–7, 8–14, 15–21 and 22 to month end, from your GitHub contribution calendar.</p>
+        <p className="fine tight">Weeks are day 1–7, 8–14, 15–21 and 22 to month end, from your GitHub contribution calendar.{cur.month === 11 && ch.asOf?.startsWith("2026-12") ? ` December is partial here: data runs through ${prettyDate(ch.asOf)}, so it is not yet comparable with full months.` : ""}</p>
       </div>
       <div className="ctiles">
         {tile("Contributions", cur.total, prev?.total)}

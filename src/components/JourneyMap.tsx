@@ -130,7 +130,8 @@ export function JourneyMap({ report, month, onActive, onOpen, onBack, onShare }:
   const mo = report.monthly[cur];
   const quietNode = nodes.find((node) => node.quiet && node.months.includes(cur));
   const dockTarget = quietNode && firstActive >= 0 ? firstActive : cur;
-  const dockLabel = quietNode ? `Quiet start · ${quietNode.short}` : `${SHORT[cur]} · ${states[cur] === "future" ? "ahead" : states[cur] === "empty" ? "quiet" : fmt(mo.total)}${cur === 11 && report.asOf.startsWith("2026-12") ? ` · through ${prettyDate(report.asOf)}` : ""}`;
+  const asOfShort = report.asOf.startsWith("2026-12") ? `Dec ${Number(report.asOf.slice(8, 10))}` : prettyDate(report.asOf);
+  const dockLabel = quietNode ? `Quiet start · ${quietNode.short}` : `${SHORT[cur]} · ${states[cur] === "future" ? "ahead" : states[cur] === "empty" ? "quiet" : fmt(mo.total)}${cur === 11 && report.asOf.startsWith("2026-12") ? ` · to ${asOfShort}` : ""}`;
   const doneCount = states.filter((s) => s === "active").length;
   const maxTotal = Math.max(1, ...report.monthly.map((m) => m.total));
   const pathFor = (a: number) => {

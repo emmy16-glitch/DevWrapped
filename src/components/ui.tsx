@@ -10,6 +10,13 @@ export const prettyDate = (value: string | null | undefined) => {
 };
 export const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// GitHub's own language colors (linguist), so dots match what users see on github.com.
+export const LANG_COLORS: Record<string, string> = {
+  TypeScript: "#3178c6", JavaScript: "#f1e05a", Python: "#3572A5", Rust: "#dea584", Go: "#00add8",
+  Java: "#b07219", "C++": "#f34b7d", C: "#555555", "C#": "#178600", Ruby: "#701516", PHP: "#4F5D95",
+  Swift: "#F05138", Kotlin: "#A97BFF", HTML: "#e34c26", CSS: "#663399", Shell: "#89e051", Dart: "#00B4AB",
+};
+
 const PATHS: Record<string, ReactNode> = {
   back: <path d="M15 5l-7 7 7 7M8 12h12" />,
   share: <><circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" /></>,

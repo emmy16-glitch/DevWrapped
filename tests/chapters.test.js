@@ -59,3 +59,9 @@ test('sample report yields chapters, highlights and an archetype', () => {
   const early = sample(); early.monthly[11].available = false;
   assert.equal(chapter(early, 11).state, 'future');
 });
+
+test('AI archetype names are title-cased for display', () => {
+  const r = sample();
+  r.ai = { ...r.ai, archetype: 'polyglot code crafter' };
+  assert.equal(archetype(r).name, 'Polyglot Code Crafter');
+});

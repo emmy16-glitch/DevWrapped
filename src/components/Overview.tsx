@@ -3,9 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { archetype, timelineHighlights } from "../../lib/chapters.js";
 import { slides } from "../../lib/story-data.js";
 import type { Report } from "./types";
-import { Avatar, Cloud, Counter, FloatChip, GitHubMark, Icon, IconButton, Logo, compact, fmt, prettyDate, useReveal } from "./ui";
+import { Avatar, Cloud, Counter, FloatChip, GitHubMark, Icon, IconButton, Logo, compact, fmt, prettyDate, useReveal, LANG_COLORS } from "./ui";
 
-const LANG_COLORS: Record<string, string> = { TypeScript: "#3178c6", JavaScript: "#f1c40f", Python: "#3fa34d", Rust: "#b7410e", Go: "#00add8", Java: "#e76f00", Ruby: "#cc342d", PHP: "#777bb3", Swift: "#f05138", Kotlin: "#a97bff", HTML: "#e34c26", CSS: "#7b3fe4" };
 const TL_ICONS = ["sparkle", "bolt", "branch", "star"];
 
 export function Overview({ report, publicMode, isOwner, hasSession, onBack, onJourney, onShare, onStory, onRepo, onUnpublish, onLogout }: {
@@ -48,7 +47,8 @@ export function Overview({ report, publicMode, isOwner, hasSession, onBack, onJo
           <p className="eyebrow-line"><span>Your GitHub year in review</span></p>
           <h1 className="ov-title">{first}&rsquo;s <em>2026</em><br />Developer Journey</h1>
           <p className="ribbon">A year of real GitHub activity, turned into a journey. {report.sample && <b>(Fictional demo)</b>}</p>
-          <div className="hero-avatar"><Avatar src={report.user.avatar} size={112} label={`${report.user.login}'s avatar`} /><span className="badge-check"><Icon name="check" size={18} /></span></div>
+          <p className="trust-line">{report.sample ? "Fictional demo data · invented repositories and counts" : report.ai ? "Real GitHub data · AI-written summaries · Demo is fictional" : "Real GitHub data · Evidence-based summaries · Demo is fictional"}</p>
+          <div className="hero-avatar"><Avatar src={report.user.avatar} size={112} label={`${report.user.login}'s avatar`} /></div>
           <a className="handle-chip" href={report.sample ? undefined : (report.user.url || `https://github.com/${report.user.login}`)} target="_blank" rel="noopener noreferrer"><GitHubMark size={20} /> @{report.user.login}</a>
         </header>
 
@@ -56,9 +56,13 @@ export function Overview({ report, publicMode, isOwner, hasSession, onBack, onJo
           <div className="stat"><span className="stat-ico tone-purple"><Icon name="branch" size={26} /></span><b><Counter value={report.stats.total} /></b><small>Contributions</small></div>
           <div className="stat"><span className="stat-ico tone-blue"><Icon name="layers" size={26} /></span><b><Counter value={repositoryCount} /></b><small>Repositories</small></div>
           <div className="stat"><span className="stat-ico tone-orange"><Icon name="rocket" size={26} /></span><b><Counter value={report.counts.pullRequests} /></b><small>Pull requests</small></div>
-          <div className="stat"><span className="stat-ico tone-gold"><Icon name="star" size={26} fill /></span><b><Counter value={stars} /></b><small>Current stars*</small></div>
+          {stars > 1 ? (
+            <div className="stat"><span className="stat-ico tone-gold"><Icon name="star" size={26} fill /></span><b><Counter value={stars} /></b><small>Current stars*</small></div>
+          ) : (
+            <div className="stat"><span className="stat-ico tone-gold"><Icon name="calendar" size={26} /></span><b><Counter value={report.stats.active} /></b><small>Active days</small></div>
+          )}
         </div>
-        <p className="fine">*Current stars across all qualifying public repositories in this report, not stars earned in 2026. Featured projects are only the top three by recorded 2026 activity, so an unfeatured repository may account for the total.</p>
+        <p className="fine">Contributions is GitHub&rsquo;s calendar total and can include aggregate private or other activity; monthly chapters break it down by type with an &ldquo;other contributions&rdquo; remainder so the parts sum to the total.{stars > 1 ? " *Current stars across all qualifying public repositories in this report, not stars earned in 2026; featured projects are only the top three by recorded 2026 activity, so an unfeatured repository may account for the total." : ""}</p>
 
         <details className="glass coverage data-trust" open>
           <summary>How to read this data</summary>
@@ -119,6 +123,7 @@ export function Overview({ report, publicMode, isOwner, hasSession, onBack, onJo
             <div className="ar-art" aria-hidden="true"><span>&lt;/&gt;</span></div>
             <div>
               <h2 id="ar">{arch.name}</h2>
+              {report.ai?.story && <p className="ar-story">{report.ai.story}</p>}
               <p>{archetypeCopy}</p>
               <div className="tags">{arch.tags.map((t) => <span key={t}>{t}</span>)}</div>
               <small className="provenance"><span className="prov prov-fact">Verified GitHub data</span>{report.ai ? <span className="prov prov-ai">AI interpretation</span> : <span className="prov prov-rule">Evidence-based label</span>}</small>
@@ -186,7 +191,7 @@ export function Story({ report, onClose, onShare }: { report: Report; onClose: (
         </section>
         <div className="story-controls">
           <button type="button" className="round-btn round-blue" onClick={() => step(-1)} disabled={i === 0} aria-label="Previous chapter"><Icon name="left" /></button>
-          <span className="story-count">{i + 1} / {all.length} · swipe or use arrow keys</span>
+          <span className="story-count">{i + 1} / {all.length} · swipe to move</span>
           <button type="button" className="btn btn-pink btn-sm" onClick={() => (last ? onShare() : step(1))}>{last ? "Share" : "Next"} <Icon name="arrow" size={18} /></button>
         </div>
       </div>

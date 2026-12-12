@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { parseGitHubInput } from "./api";
 import type { DiscoveredRepo, Report } from "./types";
-import { Avatar, Cloud, Confetti, FloatChip, GitHubMark, Icon, IconButton, Logo, compact } from "./ui";
+import { Avatar, Cloud, Confetti, FloatChip, GitHubMark, Icon, IconButton, Logo, compact, LANG_COLORS } from "./ui";
 
 export type Me = { login: string | null; avatar?: string };
 
@@ -103,7 +103,6 @@ export type AnalysisState = {
   login: string; mode: "oauth" | "public" | "demo"; user: Report["user"] | null;
   repos: DiscoveredRepo[]; total: number; done: number; error: string | null; finished: boolean;
 };
-const LANG_COLORS: Record<string, string> = { TypeScript: "#3178c6", JavaScript: "#f1c40f", Python: "#3fa34d", Rust: "#b7410e", Go: "#00add8", Java: "#e76f00", "C++": "#f34b7d", C: "#888", "C#": "#178600", Ruby: "#cc342d", PHP: "#777bb3", Swift: "#f05138", Kotlin: "#a97bff", HTML: "#e34c26", CSS: "#7b3fe4", Shell: "#4eaa25", Dart: "#00b4ab" };
 const ICON_TONES = ["purple", "orange", "blue", "pink", "teal"];
 
 export function Analysis({ state, onRetry, onBack }: { state: AnalysisState; onRetry: () => void; onBack: () => void }) {
@@ -148,7 +147,7 @@ export function Analysis({ state, onRetry, onBack }: { state: AnalysisState; onR
               {repos.slice(0, 8).map((r, i) => (
                 <li key={r.name} className="repo-row" style={{ animationDelay: `${i * 90}ms` }}>
                   <span className={`repo-ico tone-${ICON_TONES[i % 5]}`}><Icon name={["branch", "layers", "laptop", "chart", "rocket"][i % 5]} size={22} /></span>
-                  <span className="repo-main"><b>{r.name.split("/")[1] || r.name}</b><i className="vis">{r.visibility}</i><small>{r.description || "No description provided"}</small></span>
+                  <span className="repo-main"><b>{r.name.split("/")[1] || r.name}</b><i className="vis">{r.visibility}</i>{r.description && <small>{r.description}</small>}</span>
                   <span className="repo-meta">{r.language && <span className="lang"><i style={{ background: LANG_COLORS[r.language] || "#8a7bd8" }} />{r.language}</span>}{r.stars > 0 && <span className="stars"><Icon name="star" size={15} fill /> {compact(r.stars)} current</span>}</span>
                 </li>
               ))}

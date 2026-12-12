@@ -66,6 +66,33 @@ function fit(c: Ctx, text: string, maxW: number, size: number, weight = 700, min
   return t === text ? text : t + "…";
 }
 
+// Word-wrap into at most maxLines lines at the given size, shrinking first.
+// Used for the archetype headline so it never ellipsizes mid-thought.
+function wrapLines(c: Ctx, text: string, maxW: number, size: number, weight = 800, maxLines = 2, min = 22) {
+  let s = size;
+  const linesAt = (sz: number) => {
+    font(c, sz, weight);
+    const words = text.split(/\s+/).filter(Boolean);
+    const lines: string[] = [];
+    let line = "";
+    for (const word of words) {
+      const next = line ? `${line} ${word}` : word;
+      if (c.measureText(next).width > maxW && line) { lines.push(line); line = word; }
+      else line = next;
+    }
+    if (line) lines.push(line);
+    return lines;
+  };
+  let lines = linesAt(s);
+  while (lines.length > maxLines && s > min) { s -= 3; lines = linesAt(s); }
+  if (lines.length > maxLines) {
+    lines = lines.slice(0, maxLines);
+    lines[maxLines - 1] = fit(c, lines[maxLines - 1], maxW, s, weight, min);
+  }
+  font(c, s, weight);
+  return { lines, size: s };
+}
+
 function mascot(c: Ctx, cx: number, cy: number, r: number) {
   c.fillStyle = "#15111c";
   for (const s of [-1, 1]) { c.beginPath(); c.moveTo(cx + s * r * 0.85, cy - r * 0.2); c.lineTo(cx + s * r * 0.8, cy - r * 1.0); c.lineTo(cx + s * r * 0.25, cy - r * 0.75); c.fill(); }
@@ -238,14 +265,16 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
 
   if (o.kind === "summary") {
     heading("Your year in code");
-    c.fillStyle = p.ink; font(c, land ? 36 : story ? 64 : 46, 800);
-    c.fillText(fit(c, arch, iw, land ? 36 : story ? 64 : 46, 800, 24), ix, y + (land ? 0 : 8));
-    y += land ? 46 : story ? 78 : 56;
+    c.fillStyle = p.ink;
+    const archSize = land ? 36 : story ? 64 : 46;
+    const wrapped = wrapLines(c, arch, iw, archSize, 800, 2, 24);
+    wrapped.lines.forEach((line, i) => c.fillText(line, ix, y + (land ? 0 : 8) + i * wrapped.size * 1.12));
+    y += (land ? 46 : story ? 78 : 56) + (wrapped.lines.length - 1) * wrapped.size * 1.12;
     c.fillStyle = p.sub; font(c, land ? 18 : story ? 28 : 21, 600);
     c.fillText(fit(c, "Contributions " + periodLabel, iw, land ? 18 : story ? 28 : 21, 600, 15), ix, y);
     y += land ? 26 : story ? 42 : 32;
     if (picked.length) {
-      y = tiles(c, picked.slice(0, land ? 4 : 6), ix, y, iw, land ? 4 : 3, land ? 78 : story ? 142 : 88, land ? 10 : 14, p, valueSize) + (land ? 10 : 18);
+      y = tiles(c, picked.slice(0, land ? 4 : 6), ix, y, iw, land ? 4 : 3, land ? 104 : story ? 142 : 88, land ? 10 : 14, p, valueSize) + (land ? 12 : 18);
     } else {
       c.fillStyle = p.sub; font(c, 22, 600); c.fillText("Choose statistics to include in your card.", ix, y + 24); y += 52;
     }
@@ -255,19 +284,24 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
     }
   } else if (o.kind === "stats") {
     heading("Developer statistics");
-    if (picked.length) y = tiles(c, picked.slice(0, land ? 8 : 9), ix, y, iw, land ? 4 : 3, land ? 94 : story ? 170 : 100, land ? 10 : 14, p, valueSize);
+    if (picked.length) {
+      const shown = picked.slice(0, land ? 8 : 9);
+      const rows = Math.ceil(shown.length / (land ? 4 : 3));
+      const landRowH = Math.max(94, Math.floor((py + ph - 150 - y) / Math.max(1, rows)) - 10);
+      y = tiles(c, shown, ix, y, iw, land ? 4 : 3, land ? landRowH : story ? 170 : 100, land ? 10 : 14, p, valueSize);
+    }
     else { c.fillStyle = p.sub; font(c, 24, 600); c.fillText("Choose statistics to include in your card.", ix, y + 24); }
   } else if (o.kind === "skills") {
     heading("Technology signals");
     const names = r.skills.slice(0, land ? 10 : 16).map((skill) => skill.name);
-    if (names.length) y = chips(c, names, ix, y, iw, land ? 19 : story ? 34 : 26, p, land ? 4 : story ? 8 : 4) + 20;
+    if (names.length) y = chips(c, names, ix, y, iw, land ? 23 : story ? 34 : 26, p, land ? 4 : story ? 8 : 4) + 20;
     else { c.fillStyle = p.sub; font(c, 24, 600); c.fillText("No technology signals were detected.", ix, y + 24); y += 52; }
     c.fillStyle = p.sub; font(c, land ? 15 : story ? 23 : 17, 600);
     c.fillText(fit(c, "Detected in public repository metadata · not proof of mastery", iw, land ? 15 : story ? 23 : 17, 600, 13), ix, Math.min(py + ph - 26, y + 18));
   } else if (o.kind === "projects") {
     heading("Featured projects");
     const list = [...r.repos].sort((a, b) => b.activity - a.activity).slice(0, land ? 3 : story ? 5 : 4);
-    const rowH = land ? 96 : story ? 142 : 104;
+    const rowH = land ? Math.max(96, Math.floor((py + ph - 150 - y) / Math.max(1, list.length)) - 8) : story ? 142 : 104;
     if (!list.length) { c.fillStyle = p.sub; font(c, 22, 600); c.fillText("No public projects with 2026 activity.", ix, y + 24); }
     list.forEach((repo, i) => {
       const ry = y + i * (rowH + (land ? 8 : 12));
@@ -289,22 +323,29 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
     const highlights = timelineHighlights(r) as { short: string; note: string }[];
     const shown = highlights.slice(0, land ? 4 : 5);
     shown.forEach((item, i) => {
-      const rowH = land ? 60 : story ? 88 : 62;
+      const rowH = land ? Math.max(60, Math.floor((py + ph - 150 - y) / Math.max(1, shown.length)) - 8) : story ? 88 : 62;
       const ry = y + i * (rowH + 8);
-      c.fillStyle = p.accent; rr(c, ix, ry, land ? 64 : 88, land ? 42 : 54, 18); c.fill();
+      const badgeH = land ? 42 : 54;
+      const badgeY = ry + Math.max(0, (rowH - badgeH) / 2);
+      c.fillStyle = p.accent; rr(c, ix, badgeY, land ? 64 : 88, badgeH, 18); c.fill();
       c.fillStyle = "#fff"; c.textAlign = "center"; font(c, land ? 19 : story ? 28 : 21, 800);
-      c.fillText(item.short, ix + (land ? 32 : 44), ry + (land ? 28 : 36));
+      c.fillText(item.short, ix + (land ? 32 : 44), badgeY + (land ? 28 : 36));
       c.textAlign = "left"; c.fillStyle = p.ink; font(c, land ? 18 : story ? 26 : 19, 700);
-      c.fillText(fit(c, item.note, iw - (land ? 82 : 108), land ? 18 : story ? 26 : 19, 700, 13), ix + (land ? 78 : 104), ry + (land ? 28 : 36));
+      c.fillText(fit(c, item.note, iw - (land ? 82 : 108), land ? 18 : story ? 26 : 19, 700, 13), ix + (land ? 78 : 104), badgeY + (land ? 28 : 36));
     });
     if (!highlights.length) { c.fillStyle = p.sub; font(c, 22, 600); c.fillText("No recorded activity yet.", ix, y + 24); }
-    y += shown.length * ((land ? 60 : story ? 88 : 62) + 8);
+    y += shown.length * ((land ? Math.max(60, Math.floor((py + ph - 150 - y) / Math.max(1, shown.length)) - 8) : story ? 88 : 62) + 8);
   }
 
-  // A compact monthly activity chart uses the unused lower space in portrait cards.
-  if (!land) {
-    const chartTop = Math.max(y + 28, py + ph * (story ? 0.52 : 0.62));
-    const chartH = Math.max(92, footerY - chartTop - 46);
+  // A compact monthly activity chart uses the unused lower space in every format.
+  {
+    const chartTop = land
+      ? Math.max(y + 18, py + ph - 132)
+      : Math.max(y + 28, py + ph * (story ? 0.52 : 0.62));
+    const chartH = land
+      ? py + ph - chartTop - 14
+      : Math.max(92, footerY - chartTop - 46);
+    if (chartH >= 84) {
     const baseY = chartTop + chartH - 24;
     const barH = Math.max(24, chartH - 64);
     const barW = iw / 12;
@@ -320,6 +361,7 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
       c.fillText(SHORT[index], x + Math.max(3, barW - 6) / 2, baseY + 18);
     });
     c.textAlign = "left";
+    }
   }
 
   // Footer is branded, never the deployment hostname.
