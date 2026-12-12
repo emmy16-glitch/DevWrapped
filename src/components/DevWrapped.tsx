@@ -82,7 +82,9 @@ export default function DevWrapped({ initialReport, publicMode = false, loadErro
     };
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
-  }, [publicMode, screen, month, initialReport]);
+  // Register once: screen/month changes must not remove the browser back/forward listener.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [publicMode]);
 
   useEffect(() => () => { abort.current?.abort(); timers.current.forEach(clearTimeout); }, []);
 
