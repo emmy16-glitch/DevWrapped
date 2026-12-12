@@ -79,7 +79,21 @@ export default async (req) => {
 
         if (consent) {
           try { report.ai = await enrich(report); }
-          catch { report.aiError = 'AI interpretation is temporarily unavailable. Your factual statistics and repository evidence are still available.'; }
+          catch (error) {
+            const status = Number(error?.status || 0);
+            const code = String(error?.code || '');
+            const message = String(error?.message || '').slice(0, 240);
+            console.error('[DevWrapped] AI enrichment failed', { name: error?.name, status, code, message });
+            if (status === 401 || status === 403 || /api.?key|credential|authentication/i.test(message)) {
+              report.aiError = 'AI credentials are unavailable. Enable Netlify AI Gateway or configure OPENAI_API_KEY for Functions.';
+            } else if (status === 402 || status === 429 || /insufficient_quota|credit balance/i.test(message)) {
+              report.aiError = 'AI usage is currently rate-limited or out of credits. Check Netlify AI Gateway usage and credits.';
+            } else if (status === 404) {
+              report.aiError = 'The configured AI model was not found. Check AI_MODEL in your deployment settings.';
+            } else {
+              report.aiError = 'AI analysis could not be completed. Check the Netlify Function logs for the AI provider error. Your factual statistics and repository evidence are still available.';
+            }
+          }
         }
 
         if (publish) {
