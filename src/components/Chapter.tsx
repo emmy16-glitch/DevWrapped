@@ -141,7 +141,7 @@ function ProjectsCarousel({ mo, repos, onRepo, hidden = false }: { mo: Chapter["
                 {r.language && <span className="tag"><i style={{ background: LANG_COLORS[r.language] || "#8a7bd8" }} />{r.language}</span>}
                 <span className="tag ok"><Icon name="check" size={12} /> {fmt(r.commits)} commit{r.commits === 1 ? "" : "s"}</span>
                 {r.pullRequests > 0 && <span className="tag">{fmt(r.pullRequests)} PR{r.pullRequests === 1 ? "" : "s"}</span>}
-                {r.stars !== null && <span className="tag">★ {compact(r.stars)} now</span>}
+                {r.stars !== null && r.stars > 0 && <span className="tag">★ {compact(r.stars)} current</span>}
               </span>
               <span className="pc-go" aria-hidden="true"><Icon name="right" size={18} /></span>
             </button>
@@ -207,7 +207,7 @@ function Commits({ ch, hidden = false }: { ch: Chapter; hidden?: boolean }) {
           </li>
         ))}
       </ul>
-      <p className="fine tight"><Icon name="commit" size={14} /> {fmt(ch.mo.commits)} commits this month · showing the {list.length} largest by lines changed among your recent commits in your 3 most active public repositories.</p>
+      <p className="fine tight"><Icon name="commit" size={14} /> {fmt(ch.mo.commits)} commits this month · showing the {list.length} largest by lines changed among your recent commits in your 3 most active public repositories. Very large generated or vendor changes are excluded from highlights; aggregate totals are unchanged.</p>
     </div>
   );
 }
