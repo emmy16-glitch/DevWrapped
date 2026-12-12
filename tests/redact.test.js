@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import { sample } from '../lib/sample.js';
 import { redactReport } from '../lib/redact.js';
 
+test('commit messages are private by default', () => {
+  const report = redactReport(sample());
+  assert.equal(report.visibility.commits, false);
+  assert.ok(report.monthly.every((month) => month.keyCommits.length === 0 && month.commitDetail === false));
+});
+
 test('project visibility removes repository and commit-level identifiers before publishing', () => {
   const source = sample();
   const report = redactReport(source, { projects: false, commits: true, skills: true });
