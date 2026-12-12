@@ -247,7 +247,7 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
     }
   } else if (o.kind === "stats") {
     heading("Developer statistics");
-    if (picked.length) tiles(c, picked.slice(0, land ? 8 : 9), ix, y, iw, land ? 4 : 3, land ? 94 : story ? 170 : 100, land ? 10 : 14, p, valueSize);
+    if (picked.length) y = tiles(c, picked.slice(0, land ? 8 : 9), ix, y, iw, land ? 4 : 3, land ? 94 : story ? 170 : 100, land ? 10 : 14, p, valueSize);
     else { c.fillStyle = p.sub; font(c, 24, 600); c.fillText("Choose statistics to include in your card.", ix, y + 24); }
   } else if (o.kind === "skills") {
     heading("Technology signals");
@@ -275,10 +275,12 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
       c.fillText(fit(c, "2026 contributions" + starNote, iw * 0.38, land ? 14 : story ? 19 : 15, 600, 11), ix + iw - 20, ry + rowH * 0.76);
       c.textAlign = "left";
     });
+    y += list.length * (rowH + (land ? 8 : 12));
   } else {
     heading("Timeline highlights");
     const highlights = timelineHighlights(r) as { short: string; note: string }[];
-    highlights.slice(0, land ? 4 : 5).forEach((item, i) => {
+    const shown = highlights.slice(0, land ? 4 : 5);
+    shown.forEach((item, i) => {
       const rowH = land ? 60 : story ? 88 : 62;
       const ry = y + i * (rowH + 8);
       c.fillStyle = p.accent; rr(c, ix, ry, land ? 64 : 88, land ? 42 : 54, 18); c.fill();
@@ -288,6 +290,7 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
       c.fillText(fit(c, item.note, iw - (land ? 82 : 108), land ? 18 : story ? 26 : 19, 700, 13), ix + (land ? 78 : 104), ry + (land ? 28 : 36));
     });
     if (!highlights.length) { c.fillStyle = p.sub; font(c, 22, 600); c.fillText("No recorded activity yet.", ix, y + 24); }
+    y += shown.length * ((land ? 60 : story ? 88 : 62) + 8);
   }
 
   // A compact monthly activity chart uses the unused lower space in portrait cards.
