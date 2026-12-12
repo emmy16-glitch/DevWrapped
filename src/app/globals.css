@@ -510,3 +510,74 @@ a { color: inherit; }
     height: 38px;
   }
 }
+
+
+/* ───────────── Mobile journey-map overlap fixes ───────────── */
+/* Keep the illustrated foreground decorative: month controls must always render above it. */
+.map-screen { isolation: isolate; }
+.map-wrap {
+  padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px));
+}
+.nodes { z-index: 6; }
+.node.cur { z-index: 7; }
+.map-dock {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  width: min(520px, calc(100% - 20px));
+  justify-content: space-between;
+}
+.dock-text { flex: 1 1 auto; }
+@media (max-width: 480px) {
+  .map-hud { gap: 5px; padding-left: 8px; padding-right: 8px; }
+  .hud-mid { gap: 6px; }
+  .hud-title { font-size: 0.68rem; }
+  .hud-dots { gap: 3px; }
+  .hud-dots i { width: 8px; height: 8px; }
+  .jump-btn { gap: 4px; min-height: 44px; padding: 5px 7px; }
+  .map-wrap {
+    padding-top: 64px;
+    padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+  }
+  .map-scene { width: 100%; }
+  .node { width: clamp(76px, 22cqw, 112px); }
+  .map-dock {
+    gap: 5px;
+    max-width: calc(100% - 16px);
+    padding: 5px;
+  }
+  .dock-text { gap: 5px; font-size: 0.75rem; }
+  .dock-open { min-height: 40px; padding: 0 10px; font-size: 0.8rem; }
+  .dock-share { width: 40px; height: 40px; }
+  .node-tip {
+    max-width: 42vw;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+    font-size: 0.68rem;
+  }
+}
+
+/* OAuth setup is actionable, readable and contained on narrow screens. */
+.oauth-setup {
+  display: grid;
+  gap: 7px;
+  padding: 13px 15px;
+  color: #fff;
+  text-align: left;
+  background: rgba(35, 20, 100, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 18px;
+  backdrop-filter: blur(8px);
+}
+.oauth-setup p { margin: 0; font-size: 0.82rem; line-height: 1.4; }
+.oauth-setup a { width: fit-content; color: #ffe27a; font-weight: 700; text-decoration: underline; }
+.oauth-setup details { display: grid; gap: 7px; font-size: 0.82rem; }
+.oauth-setup summary { cursor: pointer; font-weight: 700; }
+.oauth-setup code {
+  display: block;
+  overflow-wrap: anywhere;
+  padding: 8px 10px;
+  color: #2a1457;
+  background: #fff;
+  border-radius: 10px;
+  font-size: 0.78rem;
+}

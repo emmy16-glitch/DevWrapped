@@ -20,9 +20,16 @@ export default async function handler(req, context) {
   try {
     if (req.method === 'GET' && action === 'me') {
       const current = session(req);
-      return json(current
-        ? { login: current.login, avatar: current.avatar || `https://avatars.githubusercontent.com/${current.login}?size=160` }
-        : { login: null });
+      const sessionConfigured = Boolean(process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 32);
+      const oauthConfigured = Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET && sessionConfigured);
+      return json({
+        login: current?.login || null,
+        name: current?.name || null,
+        avatar: current?.avatar || (current?.login ? `https://avatars.githubusercontent.com/${current.login}?size=160` : null),
+        oauthConfigured,
+        sessionConfigured,
+        publicLookupConfigured: Boolean(process.env.GITHUB_TOKEN),
+      });
     }
 
     if (req.method === 'GET' && action === 'login') {

@@ -49,7 +49,16 @@ export default function DevWrapped({ initialReport, publicMode = false, loadErro
     if (mounted.current) return;
     mounted.current = true;
     window.history.replaceState({ dw: true, screen: publicMode ? "overview" : "welcome" }, "");
-    fetch("/api/auth/me", { cache: "no-store" }).then((r) => r.json()).then((d) => setMe(d.login ? { login: d.login, avatar: d.avatar } : null)).catch(() => setMe(null));
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => setMe({
+        login: d.login ?? null,
+        name: d.name ?? undefined,
+        avatar: d.avatar ?? undefined,
+        oauthConfigured: d.oauthConfigured === true,
+        publicLookupConfigured: d.publicLookupConfigured === true,
+      }))
+      .catch(() => setMe({ login: null, oauthConfigured: false, publicLookupConfigured: false }));
     const q = new URLSearchParams(location.search);
     const err = q.get("error");
     if (err === "oauth") setNotice("GitHub sign-in did not complete. Please try again, or paste a public profile URL instead.");

@@ -4,7 +4,13 @@ import { parseGitHubInput } from "./api";
 import type { DiscoveredRepo, Report } from "./types";
 import { Avatar, Cloud, Confetti, FloatChip, GitHubMark, Icon, IconButton, Logo, compact } from "./ui";
 
-export type Me = { login: string | null; avatar?: string };
+export type Me = {
+  login: string | null;
+  name?: string;
+  avatar?: string;
+  oauthConfigured?: boolean;
+  publicLookupConfigured?: boolean;
+};
 
 /* ───────────────────────── Welcome ───────────────────────── */
 export function Welcome({ me, error, onConnectedStart, onPublicStart, onDemo, onLogout }: {
@@ -15,6 +21,17 @@ export function Welcome({ me, error, onConnectedStart, onPublicStart, onDemo, on
   const [value, setValue] = useState("");
   const [consent, setConsent] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [origin, setOrigin] = useState("");
+
+  useEffect(() => { setOrigin(window.location.origin); }, []);
+
+  const connectGitHub = () => {
+    if (me?.oauthConfigured === false) {
+      setProblem("GitHub sign-in needs one-time setup. Follow the setup instructions below, then redeploy the site.");
+      return;
+    }
+    window.location.assign("/api/auth/login");
+  };
 
   const needConsent = () => { setProblem("Please tick the AI-analysis consent box first. It explains exactly what is shared."); return false; };
   const submit = (e: FormEvent) => {
@@ -55,9 +72,24 @@ export function Welcome({ me, error, onConnectedStart, onPublicStart, onDemo, on
               <GitHubMark size={30} /> Start my 2026 Wrapped
             </button>
           ) : (
-            <a className="btn btn-pink btn-xl" href="/api/auth/login"><GitHubMark size={30} /> Connect GitHub</a>
+            <button type="button" className="btn btn-pink btn-xl" onClick={connectGitHub}><GitHubMark size={30} /> Connect GitHub</button>
           )}
           {me?.login && <button type="button" className="link-btn" onClick={onLogout}>Not you? Disconnect</button>}
+
+          {me && !me.login && me.oauthConfigured === false && (
+            <section className="oauth-setup" aria-live="polite">
+              <b>GitHub connection needs one-time setup</b>
+              <p>Create a GitHub OAuth App, then add its Client ID, Client Secret and a 32+ character SESSION_SECRET to your Netlify environment variables.</p>
+              <a href="https://github.com/settings/developers" target="_blank" rel="noreferrer">Open GitHub Developer Settings ↗</a>
+              {origin && <details>
+                <summary>Show the exact callback URL and Netlify steps</summary>
+                <small>Set this as the OAuth App's Authorization callback URL:</small>
+                <code>{origin}/api/auth/callback</code>
+                <small>In Netlify → Site configuration → Environment variables, add GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET and SESSION_SECRET. Save, then redeploy.</small>
+                <a href="https://app.netlify.com/" target="_blank" rel="noreferrer">Open Netlify ↗</a>
+              </details>}
+            </section>
+          )}
 
           <div className="or-line" role="separator"><span>or</span></div>
 
@@ -78,7 +110,11 @@ export function Welcome({ me, error, onConnectedStart, onPublicStart, onDemo, on
 
           {shown && <p className="alert" role="alert">{shown}</p>}
 
-          <p className="note" id="lookup-note">Analyze public repos instantly, or connect for the full experience. Public lookup <b>cannot</b> see private repositories or account data.</p>
+          <p className="note" id="lookup-note">
+            {me?.publicLookupConfigured === false
+              ? <>Public-profile URL lookup needs an optional server-side <code>GITHUB_TOKEN</code>. Connect your own GitHub account for your full personal activity.</>
+              : <>Analyze public repos instantly, or connect for the full experience. Public lookup <b>cannot</b> see private repositories or account data.</>}
+          </p>
 
           <details className="privacy">
             <summary>What does connecting do?</summary>
