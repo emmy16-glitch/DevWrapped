@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { MONTHS, SHORT, chapter, monthState, weekLabels } from "../../lib/chapters.js";
+import { MONTHS, SHORT, chapter, weekLabels } from "../../lib/chapters.js";
 import type { Chapter, MonthRepo, Report } from "./types";
 import { Cloud, Icon, IconButton, Logo, Mascot, Section, compact, fmt, prettyDate } from "./ui";
 
@@ -11,6 +11,11 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
   onMonth: (m: number) => void; onMap: () => void; onShare: () => void; onRepo: (name: string) => void; onFinish: () => void;
 }) {
   const ch = chapter(report, month) as unknown as Chapter;
+  const firstActiveMonth = report.monthly.findIndex((item) => item.available && item.total > 0);
+  const quietStartEnd = firstActiveMonth > 0 ? firstActiveMonth - 1 : -1;
+  const inQuietStart = quietStartEnd >= 0 && month <= quietStartEnd;
+  const previousMonth = Math.max(0, (() => { let target = month - 1; while (target > 0 && report.monthly[target].available && report.monthly[target].total === 0) target--; return target; })());
+  const nextMonth = Math.min(11, (() => { let target = month + 1; while (target < 11 && report.monthly[target].available && report.monthly[target].total === 0) target++; return target; })());
   const [open, setOpen] = useState({ projects: true, skills: false, commits: false, changes: false });
   const toggle = (k: keyof typeof open) => setOpen((o) => ({ ...o, [k]: !o[k] }));
   const mo = ch.mo;
@@ -24,20 +29,21 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === "ArrowRight" && month < 11) onMonth(month + 1);
-      if (e.key === "ArrowLeft" && month > 0) onMonth(month - 1);
+      if (e.key === "ArrowRight" && month < 11) onMonth(nextMonth);
+      if (e.key === "ArrowLeft" && month > 0) onMonth(previousMonth);
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [month, onMonth, paused]);
+  }, [month, nextMonth, onMonth, paused, previousMonth]);
 
-  const cont = () => (month < 11 ? onMonth(month + 1) : onFinish());
+  const cont = () => (month < 11 ? onMonth(nextMonth) : onFinish());
   const strip = mo.repoDetail && ready;
   const breakdownValues = [mo.commits, mo.pullRequests, mo.issues, mo.reviews, mo.repositoryContributions];
   const breakdownAvailable = strip && breakdownValues.every((value) => value !== null && value !== undefined);
   const classified = breakdownValues.reduce((sum, value) => sum + (Number(value) || 0), 0);
   const otherContributions = Math.max(0, mo.total - classified);
   const periodNote = month === 11 && report.asOf.startsWith("2026-12") ? ` · through ${prettyDate(report.asOf)}` : "";
+  const chapterLabel = inQuietStart ? `Quiet start · Jan–${SHORT[quietStartEnd]}` : `Chapter ${ch.number} of 12`;
   const projectsHidden = report.visibility?.projects === false;
   const skillsHidden = report.visibility?.skills === false;
   const commitsHidden = report.visibility?.commits === false;
@@ -55,7 +61,7 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
 
         <header className="ch-hero">
           <div className="ch-mascot" aria-hidden="true"><Mascot size={128} laptop /></div>
-          <span className="chapter-tag"><Icon name="book" size={18} /> Chapter {ch.number}{periodNote}</span>
+          <span className="chapter-tag"><Icon name="book" size={18} /> {inQuietStart ? `Quiet start · Jan–${SHORT[quietStartEnd]}` : `Chapter ${ch.number}`}{periodNote}</span>
           <h1 className="ch-title">{ch.name} <em>2026</em></h1>
           <p className="ch-ribbon"><Icon name="bolt" size={16} /> {ch.title}</p>
           <p className="ch-narrative">{ch.narrative}</p>
@@ -106,11 +112,11 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
         )}
 
         <footer className="ch-nav">
-          <button type="button" className="sign sign-l" onClick={() => (month > 0 ? onMonth(month - 1) : onMap())}><Icon name="left" size={18} /> {month > 0 ? `${MONTHS[month - 1]} 2026` : "Journey map"}</button>
+          <button type="button" className="sign sign-l" onClick={() => (month > 0 ? onMonth(previousMonth) : onMap())}><Icon name="left" size={18} /> {month > 0 ? `${MONTHS[previousMonth]} 2026` : "Journey map"}</button>
           <button type="button" className="btn btn-pink btn-xl continue" onClick={cont}>{month < 11 ? "Continue Journey" : "Finish & share"} <Icon name="arrow" size={24} /></button>
-          <button type="button" className="sign sign-r" onClick={() => (month < 11 ? onMonth(month + 1) : onFinish())}>{month < 11 ? `${MONTHS[month + 1]} 2026` : "Share"} <Icon name="right" size={18} /></button>
+          <button type="button" className="sign sign-r" onClick={() => (month < 11 ? onMonth(nextMonth) : onFinish())}>{month < 11 ? `${MONTHS[nextMonth]} 2026` : "Share"} <Icon name="right" size={18} /></button>
         </footer>
-        <p className="chapter-counter">Chapter {ch.number} of 12{periodNote}</p>
+        <p className="chapter-counter">{chapterLabel}{periodNote}</p>
       </div>
     </div>
   );
