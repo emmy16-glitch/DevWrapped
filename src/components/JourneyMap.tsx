@@ -128,6 +128,9 @@ export function JourneyMap({ report, month, onActive, onOpen, onBack, onShare }:
   }, [jump]);
 
   const mo = report.monthly[cur];
+  const quietNode = nodes.find((node) => node.quiet && node.months.includes(cur));
+  const dockTarget = quietNode && firstActive >= 0 ? firstActive : cur;
+  const dockLabel = quietNode ? `Quiet start · ${quietNode.short}` : `${SHORT[cur]} · ${states[cur] === "future" ? "ahead" : states[cur] === "empty" ? "quiet" : fmt(mo.total)}${cur === 11 && report.asOf.startsWith("2026-12") ? ` · through ${prettyDate(report.asOf)}` : ""}`;
   const doneCount = states.filter((s) => s === "active").length;
   const maxTotal = Math.max(1, ...report.monthly.map((m) => m.total));
   const pathFor = (a: number) => {
@@ -214,8 +217,8 @@ export function JourneyMap({ report, month, onActive, onOpen, onBack, onShare }:
       </div>
 
       <div className="map-dock">
-        <span className="dock-text" title={`${MONTHS[cur]} 2026`}><Icon name={scrolling ? "map" : "pin"} size={18} />{scrolling ? "Scrolling through 2026…" : `${SHORT[cur]} · ${states[cur] === "future" ? "ahead" : states[cur] === "empty" ? "quiet" : fmt(mo.total)}${cur === 11 && report.asOf.startsWith("2026-12") ? ` · through ${prettyDate(report.asOf)}` : ""}` }</span>
-        <button type="button" className="dock-open" onClick={() => onOpen(cur)}>Open chapter <Icon name="arrow" size={16} /></button>
+        <span className="dock-text" title={`${MONTHS[cur]} 2026`}><Icon name={scrolling ? "map" : "pin"} size={18} />{scrolling ? "Scrolling through 2026…" : dockLabel}</span>
+        <button type="button" className="dock-open" onClick={() => onOpen(dockTarget)}>Open chapter <Icon name="arrow" size={16} /></button>
         <button type="button" className="dock-share" onClick={onShare} aria-label="Share your Wrapped"><Icon name="share" size={18} /></button>
       </div>
     </div>
