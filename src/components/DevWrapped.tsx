@@ -57,6 +57,7 @@ export default function DevWrapped({ initialReport, publicMode = false, loadErro
         avatar: d.avatar ?? undefined,
         oauthConfigured: d.oauthConfigured === true,
         publicLookupConfigured: d.publicLookupConfigured === true,
+        callbackUrl: d.callbackUrl ?? undefined,
       }))
       .catch(() => setMe({ login: null, oauthConfigured: false, publicLookupConfigured: false }));
     const q = new URLSearchParams(location.search);

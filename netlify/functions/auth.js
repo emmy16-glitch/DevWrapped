@@ -29,6 +29,7 @@ export default async function handler(req, context) {
         oauthConfigured,
         sessionConfigured,
         publicLookupConfigured: Boolean(process.env.GITHUB_TOKEN),
+        callbackUrl: `${origin}/api/auth/callback`,
       });
     }
 

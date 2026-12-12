@@ -10,6 +10,7 @@ export type Me = {
   avatar?: string;
   oauthConfigured?: boolean;
   publicLookupConfigured?: boolean;
+  callbackUrl?: string;
 };
 
 /* ───────────────────────── Welcome ───────────────────────── */
@@ -21,16 +22,13 @@ export function Welcome({ me, error, onConnectedStart, onPublicStart, onDemo, on
   const [value, setValue] = useState("");
   const [consent, setConsent] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [origin, setOrigin] = useState("");
-
-  useEffect(() => { setOrigin(window.location.origin); }, []);
 
   const connectGitHub = () => {
     if (me?.oauthConfigured === false) {
       setProblem("GitHub sign-in needs one-time setup. Follow the setup instructions below, then redeploy the site.");
       return;
     }
-    window.location.assign("/api/auth/login");
+    window.location.href = "/api/auth/login";
   };
 
   const needConsent = () => { setProblem("Please tick the AI-analysis consent box first. It explains exactly what is shared."); return false; };
@@ -63,7 +61,7 @@ export function Welcome({ me, error, onConnectedStart, onPublicStart, onDemo, on
           {me?.login ? (
             <div className="connected-card glass">
               <Avatar src={me.avatar} size={56} label={`${me.login}'s avatar`} />
-              <div><b>Connected as @{me.login}</b><small>Your session is private and expires in 1 hour.</small></div>
+              <div><b>{me.name || `Connected as @${me.login}`}</b><small>@{me.login} · Your session is private and expires in 1 hour.</small></div>
             </div>
           ) : null}
 
@@ -81,10 +79,10 @@ export function Welcome({ me, error, onConnectedStart, onPublicStart, onDemo, on
               <b>GitHub connection needs one-time setup</b>
               <p>Create a GitHub OAuth App, then add its Client ID, Client Secret and a 32+ character SESSION_SECRET to your Netlify environment variables.</p>
               <a href="https://github.com/settings/developers" target="_blank" rel="noreferrer">Open GitHub Developer Settings ↗</a>
-              {origin && <details>
+              {me.callbackUrl && <details>
                 <summary>Show the exact callback URL and Netlify steps</summary>
-                <small>Set this as the OAuth App's Authorization callback URL:</small>
-                <code>{origin}/api/auth/callback</code>
+                <small>Set this as the OAuth App&apos;s Authorization callback URL:</small>
+                <code>{me.callbackUrl}</code>
                 <small>In Netlify → Site configuration → Environment variables, add GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET and SESSION_SECRET. Save, then redeploy.</small>
                 <a href="https://app.netlify.com/" target="_blank" rel="noreferrer">Open Netlify ↗</a>
               </details>}
