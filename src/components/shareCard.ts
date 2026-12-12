@@ -292,10 +292,10 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
 
   // A compact monthly activity chart uses the unused lower space in portrait cards.
   if (!land) {
-    const chartH = story ? 210 : 128;
-    const chartTop = py + ph - chartH - 20;
-    const baseY = chartTop + chartH - 28;
-    const barH = chartH - 72;
+    const chartTop = Math.max(y + 28, py + ph * (story ? 0.52 : 0.62));
+    const chartH = Math.max(92, footerY - chartTop - 46);
+    const baseY = chartTop + chartH - 24;
+    const barH = Math.max(24, chartH - 64);
     const barW = iw / 12;
     const max = Math.max(1, ...r.monthly.map((m) => m.total));
     c.fillStyle = p.sub; font(c, story ? 25 : 17, 800); c.textAlign = "left";
@@ -305,8 +305,8 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
       const x = ix + index * barW + 3;
       c.fillStyle = month.available ? p.accent : p.tile;
       rr(c, x, baseY - height, Math.max(3, barW - 6), height, 6); c.fill();
-      c.fillStyle = p.sub; c.textAlign = "center"; font(c, story ? 18 : 11, 700);
-      c.fillText(SHORT[index][0], x + Math.max(3, barW - 6) / 2, baseY + 18);
+      c.fillStyle = p.sub; c.textAlign = "center"; font(c, story ? 18 : 13, 700);
+      c.fillText(SHORT[index], x + Math.max(3, barW - 6) / 2, baseY + 18);
     });
     c.textAlign = "left";
   }
