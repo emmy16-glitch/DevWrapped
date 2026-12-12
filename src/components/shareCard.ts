@@ -291,7 +291,7 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
   }
 
   // A compact monthly activity chart uses the unused lower space in portrait cards.
-  if (!land && o.kind !== "timeline") {
+  if (!land) {
     const chartH = story ? 210 : 128;
     const chartTop = py + ph - chartH - 20;
     const baseY = chartTop + chartH - 28;
