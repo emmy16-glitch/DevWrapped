@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MONTHS, SHORT, monthState } from "../../lib/chapters.js";
 import type { Report } from "./types";
-import { Cloud, FloatChip, Icon, IconButton, Logo, fmt, prefersReducedMotion } from "./ui";
+import { Cloud, FloatChip, Icon, IconButton, Logo, fmt, prettyDate, prefersReducedMotion } from "./ui";
 
 const XS = [33, 67, 33, 68, 31, 66, 30, 66, 34, 66, 38, 52];
 const Y0 = 92, Y1 = 7, ASPECT = 3.3;
@@ -187,9 +187,10 @@ export function JourneyMap({ report, month, onActive, onOpen, onBack, onShare }:
               const on = node.months.includes(cur);
               const lastMonth = node.months[node.months.length - 1];
               const target = node.quiet ? (firstActive >= 0 ? firstActive : node.months[0]) : node.months[0];
+              const partialMonth = node.months[0] === 11 && report.asOf.startsWith("2026-12") ? ` through ${prettyDate(report.asOf)}` : "";
               const label = node.quiet
                 ? `Quiet start, ${MONTHS[node.months[0]]} through ${MONTHS[lastMonth]}. Open the first active chapter.`
-                : `${MONTHS[node.months[0]]} 2026 — ${node.state === "future" ? "not reached yet" : node.state === "empty" ? "no recorded activity" : `${fmt(node.total)} contributions`}. Open chapter ${node.months[0] + 1}.`;
+                : `${MONTHS[node.months[0]]} 2026${partialMonth} — ${node.state === "future" ? "not reached yet" : node.state === "empty" ? "no recorded activity" : `${fmt(node.total)} contributions`}. Open chapter ${node.months[0] + 1}.`;
               const scale = node.quiet ? 0.84 : 0.82 + 0.38 * Math.sqrt(node.total / maxTotal);
               return (
                 <li key={node.key} style={{ left: `${node.x}%`, top: `${node.y}%` }}>
@@ -213,7 +214,7 @@ export function JourneyMap({ report, month, onActive, onOpen, onBack, onShare }:
       </div>
 
       <div className="map-dock">
-        <span className="dock-text" title={`${MONTHS[cur]} 2026`}><Icon name={scrolling ? "map" : "pin"} size={18} />{scrolling ? "Scrolling through 2026…" : `${SHORT[cur]} · ${states[cur] === "future" ? "ahead" : states[cur] === "empty" ? "quiet" : fmt(mo.total)}`}</span>
+        <span className="dock-text" title={`${MONTHS[cur]} 2026`}><Icon name={scrolling ? "map" : "pin"} size={18} />{scrolling ? "Scrolling through 2026…" : `${SHORT[cur]} · ${states[cur] === "future" ? "ahead" : states[cur] === "empty" ? "quiet" : fmt(mo.total)}${cur === 11 && report.asOf.startsWith("2026-12") ? ` · through ${prettyDate(report.asOf)}` : ""}` }</span>
         <button type="button" className="dock-open" onClick={() => onOpen(cur)}>Open chapter <Icon name="arrow" size={16} /></button>
         <button type="button" className="dock-share" onClick={onShare} aria-label="Share your Wrapped"><Icon name="share" size={18} /></button>
       </div>
