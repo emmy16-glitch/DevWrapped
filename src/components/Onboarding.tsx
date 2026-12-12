@@ -43,7 +43,7 @@ export function Welcome({ me, error, onConnectedStart, onPublicStart, onDemo, on
           {me?.login ? (
             <div className="connected-card glass">
               <Avatar src={me.avatar} size={52} label={`${me.login}'s avatar`} />
-              <div><b>Connected as @${me.login}</b><small>Your private session expires in one hour.</small></div>
+              <div><b>Connected as @{me.login}</b><small>Your private session expires in one hour.</small></div>
             </div>
           ) : null}
 
@@ -137,7 +137,7 @@ export function Analysis({ state, onRetry, onBack }: { state: AnalysisState; onR
         <p className="eyebrow-line"><span>Your GitHub year in review</span></p>
         <div className="hero-avatar"><Avatar src={user?.avatar} size={112} label={user ? `${user.login}'s avatar` : ""} />{(user || state.mode === "demo") && <span className="badge-check"><Icon name="check" size={18} /></span>}</div>
         <div className="glass identity-card">
-          <GitHubMark size={40} />
+          {state.mode === "oauth" ? <GitHubMark size={40} /> : <Icon name={state.mode === "demo" ? "sparkle" : "user"} size={34} />}
           <div><b>{identity}</b><small>@{user?.login || state.login}</small></div>
           <span className="status-dot" aria-hidden="true"><Icon name={user ? "check" : "hourglass"} size={18} /></span>
         </div>
@@ -150,7 +150,7 @@ export function Analysis({ state, onRetry, onBack }: { state: AnalysisState; onR
                 <li key={r.name} className="repo-row" style={{ animationDelay: `${i * 90}ms` }}>
                   <span className={`repo-ico tone-${ICON_TONES[i % 5]}`}><Icon name={["branch", "layers", "laptop", "chart", "rocket"][i % 5]} size={22} /></span>
                   <span className="repo-main"><b>{r.name.split("/")[1] || r.name}</b><i className="vis">{r.visibility}</i><small>{r.description || "No description provided"}</small></span>
-                  <span className="repo-meta">{r.language && <span className="lang"><i style={{ background: LANG_COLORS[r.language] || "#8a7bd8" }} />{r.language}</span>}<span className="stars"><Icon name="star" size={15} fill /> {compact(r.stars)}</span></span>
+                  <span className="repo-meta">{r.language && <span className="lang"><i style={{ background: LANG_COLORS[r.language] || "#8a7bd8" }} />{r.language}</span>}{r.stars > 0 && <span className="stars"><Icon name="star" size={15} fill /> {compact(r.stars)} current</span>}</span>
                 </li>
               ))}
             </ul>
