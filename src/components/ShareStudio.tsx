@@ -26,8 +26,8 @@ async function copyText(text: string): Promise<boolean> {
   } catch { return false; }
 }
 
-export function ShareStudio({ report, publicMode, isOwner, onBack, onPatch, onUnpublish }: {
-  report: Report; publicMode: boolean; isOwner: boolean; onBack: () => void; onPatch: (p: Partial<Report>) => void; onUnpublish: () => Promise<string | null>;
+export function ShareStudio({ report, publicMode, isOwner, shareView = "overview", shareMonth = 0, onBack, onPatch, onUnpublish }: {
+  report: Report; publicMode: boolean; isOwner: boolean; shareView?: "overview" | "map" | "chapter"; shareMonth?: number; onBack: () => void; onPatch: (p: Partial<Report>) => void; onUnpublish: () => Promise<string | null>;
 }) {
   const [format, setFormat] = useState<Format>("story");
   const [theme, setTheme] = useState<Theme>("classic");
@@ -50,7 +50,8 @@ export function ShareStudio({ report, publicMode, isOwner, onBack, onPatch, onUn
   useEffect(() => { setCanNative(typeof navigator !== "undefined" && "share" in navigator); setOrigin(location.origin); }, []);
   useEffect(() => { let live = true; loadAvatar(report.user.avatar).then((i) => live && setAvatarImg(i)); return () => { live = false; }; }, [report.user.avatar]);
 
-  const publicUrl = report.shareId && origin ? `${origin}/wrapped/${report.shareId}` : "";
+  const deepLink = shareView === "map" || shareView === "chapter" ? `?view=${shareView}&month=${shareMonth + 1}` : "";
+  const publicUrl = report.shareId && origin ? `${origin}/wrapped/${report.shareId}${deepLink}` : "";
   const shareUrl = publicUrl;
   const canPublish = !publicMode && isOwner && report.connected === true && !report.sample;
 
