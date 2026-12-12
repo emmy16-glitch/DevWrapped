@@ -558,3 +558,13 @@ a { color: inherit; }
 .ch-nav { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
 .ch-nav .sign-l { grid-column: 1; }
 .ch-nav .continue { grid-column: 2; order: 0; width: 100%; }
+
+/* Keep mobile controls clear of Netlify's fixed attribution badge. */
+@media (max-width: 560px) {
+  .welcome-stage { padding-top: 8px; }
+  .welcome-top { padding-top: 8px; }
+  .tagline { margin-top: 8px; }
+  .welcome-cta { gap: 8px; }
+  .map-dock { bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .chapter, .studio, .overview { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+}
