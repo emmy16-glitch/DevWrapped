@@ -215,6 +215,14 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
   c.fillStyle = p.panel; rr(c, px, py, pw, ph, land ? 30 : 42); c.fill();
   c.restore();
 
+  if (r.sample) {
+    const badgeW = land ? 138 : 164;
+    const badgeH = land ? 28 : 34;
+    c.fillStyle = p.accent; rr(c, px + pw - badgeW - 18, py + 14, badgeW, badgeH, badgeH / 2); c.fill();
+    c.fillStyle = "#fff"; c.textAlign = "center"; font(c, land ? 13 : 16, 800);
+    c.fillText("FICTIONAL DEMO", px + pw - badgeW / 2 - 18, py + badgeH + 8);
+  }
+
   const ix = px + (land ? 28 : 36);
   const iw = pw - (land ? 56 : 72);
   let y = py + (land ? 44 : story ? 60 : 46);
@@ -317,6 +325,6 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
   // Footer is branded, never the deployment hostname.
   c.textAlign = land ? "left" : "center";
   c.fillStyle = "#fff"; font(c, land ? 18 : 24, 800);
-  c.fillText(r.sample ? "FICTIONAL DEMO · DEVWRAPPED 2026" : "DEVWRAPPED 2026", land ? pad : w / 2, footerY);
+  c.fillText("DevWrapped", land ? pad : w / 2, footerY);
   c.textAlign = "left";
 }
