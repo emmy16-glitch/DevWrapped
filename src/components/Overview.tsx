@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { archetype, timelineHighlights } from "../../lib/chapters.js";
 import { slides } from "../../lib/story-data.js";
 import type { Report } from "./types";
-import { Avatar, Cloud, Counter, FloatChip, GitHubMark, Icon, IconButton, Logo, compact, fmt, useReveal } from "./ui";
+import { Avatar, Cloud, Counter, FloatChip, GitHubMark, Icon, IconButton, Logo, compact, fmt, prettyDate, useReveal } from "./ui";
 
 const LANG_COLORS: Record<string, string> = { TypeScript: "#3178c6", JavaScript: "#f1c40f", Python: "#3fa34d", Rust: "#b7410e", Go: "#00add8", Java: "#e76f00", Ruby: "#cc342d", PHP: "#777bb3", Swift: "#f05138", Kotlin: "#a97bff", HTML: "#e34c26", CSS: "#7b3fe4" };
 const TL_ICONS = ["sparkle", "bolt", "branch", "star"];
@@ -18,6 +18,7 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
   const highlights = timelineHighlights(report) as { month: number; short: string; note: string }[];
   const featured = [...report.repos].sort((a, b) => b.activity - a.activity).slice(0, 3);
   const arch = archetype(report) as { name: string; source: string; tags: string[] };
+  const archetypeCopy = report.ai?.story || `${fmt(report.stats.total)} contributions across ${fmt(report.stats.active)} active days. ${report.languages[0]?.[0] ? `${report.languages[0][0]} is the most common primary language across your public repositories.` : "Your public repositories do not show one dominant primary language."}`;
   const cardRef = useReveal<HTMLDivElement>();
   const tlRef = useReveal<HTMLDivElement>();
   const prRef = useReveal<HTMLDivElement>();
@@ -55,7 +56,14 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
           <div className="stat"><span className="stat-ico tone-orange"><Icon name="rocket" size={26} /></span><b><Counter value={report.counts.pullRequests} /></b><small>Pull requests</small></div>
           <div className="stat"><span className="stat-ico tone-gold"><Icon name="star" size={26} fill /></span><b><Counter value={stars} /></b><small>Current stars*</small></div>
         </div>
-        <p className="fine">*Current stars on the listed repositories, not stars earned in 2026. Repositories are those created or contributed to in 2026.</p>
+        <p className="fine">*Current stars across all qualifying public repositories in this report, not stars earned in 2026. Featured projects are only the top three by recorded 2026 activity, so an unfeatured repository may account for the total.</p>
+
+        <details className="glass coverage data-trust" open>
+          <summary>How to read this data</summary>
+          <p>{report.coverage}</p>
+          <p>Contribution totals can include aggregate private or internal activity when GitHub exposes it; only public repository details appear here. Technology signals come from current public metadata and are not proof of mastery or when a skill was learned.</p>
+          {report.ai?.roadmap?.length ? <><b>AI-suggested next steps for 2027</b><ul>{report.ai.roadmap.map((x) => <li key={x}>{x}</li>)}</ul></> : null}
+        </details>
 
         <section className="timeline-card reveal-up" ref={tlRef} aria-labelledby="tl">
           <h2 id="tl"><Icon name="calendar" size={22} /> 2026 Timeline Highlights</h2>
@@ -76,8 +84,8 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
                 <li key={r.name}>
                   <button type="button" className="repo-row as-button" onClick={() => onRepo(r.name)} aria-label={`Open details for ${r.name}`}>
                     <span className={`repo-ico tone-${["blue", "purple", "teal"][i % 3]}`}><Icon name={["rocket", "chart", "laptop"][i % 3]} size={22} /></span>
-                    <span className="repo-main"><b>{r.name.split("/")[1] || r.name}</b><i className="vis">public</i><small>{r.description || "No description provided"}</small></span>
-                    <span className="repo-meta">{r.language && <span className="lang"><i style={{ background: LANG_COLORS[r.language] || "#8a7bd8" }} />{r.language}</span>}<span className="stars"><Icon name="star" size={15} fill /> {compact(r.stars)}</span><Icon name="right" size={16} /></span>
+                    <span className="repo-main"><b>{r.name.split("/")[1] || r.name}</b><i className="vis">public</i><small>{r.description || ""}</small><small className="repo-contribution-count">{fmt(r.activity)} contributions in 2026</small></span>
+                    <span className="repo-meta">{r.language && <span className="lang"><i style={{ background: LANG_COLORS[r.language] || "#8a7bd8" }} />{r.language}</span>}{r.stars > 0 && <span className="stars"><Icon name="star" size={15} fill /> {compact(r.stars)} current</span>}<Icon name="right" size={16} /></span>
                   </button>
                 </li>
               ))}
@@ -92,7 +100,7 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
             <div className="ar-art" aria-hidden="true"><span>&lt;/&gt;</span></div>
             <div>
               <h2 id="ar">{arch.name}</h2>
-              <p>{report.ai?.story || "A playful label derived from the shape of your public GitHub activity. It is a conversation starter, not a personality diagnosis."}</p>
+              <p>{archetypeCopy}</p>
               <div className="tags">{arch.tags.map((t) => <span key={t}>{t}</span>)}</div>
               <small className="provenance"><span className="prov prov-fact">Verified GitHub data</span>{report.ai ? <span className="prov prov-ai">AI interpretation</span> : <span className="prov prov-rule">Evidence-based label</span>}</small>
             </div>
@@ -104,18 +112,12 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
         <div className="cta-stack">
           <button type="button" className="btn btn-pink btn-xl" onClick={onJourney}>Explore Full Journey <Icon name="arrow" size={24} /></button>
           <div className="btn-row">
-            <button type="button" className="btn btn-glass" onClick={onStory}><Icon name="book" size={20} /> Watch the 8-chapter story</button>
+            <button type="button" className="btn btn-glass" onClick={onStory}><Icon name="book" size={20} /> Watch the 8-slide highlight reel</button>
             <button type="button" className="btn btn-glass" onClick={onShare}><Icon name="share" size={20} /> Share</button>
           </div>
         </div>
 
-        <details className="glass coverage">
-          <summary>About this data &amp; its limits</summary>
-          <p>{report.coverage}</p>
-          <p>A detected technology is a signal, not proof of mastery. GitHub activity cannot represent work done elsewhere, and a contribution count does not prove someone authored a whole project.</p>
-          {report.ai?.roadmap?.length ? <><b>AI-suggested next steps for 2027</b><ul>{report.ai.roadmap.map((x) => <li key={x}>{x}</li>)}</ul></> : null}
-        </details>
-        <footer className="foot">DevWrapped 2026 · independent of GitHub · as of {report.asOf}</footer>
+        <footer className="foot">DevWrapped 2026 · independent of GitHub · data through {prettyDate(report.asOf)}</footer>
       </div>
     </div>
   );
