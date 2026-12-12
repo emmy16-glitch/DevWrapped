@@ -36,47 +36,52 @@ export function Welcome({ me, error, onConnectedStart, onPublicStart, onDemo, on
       <div className="stage welcome-stage">
         <header className="welcome-top">
           <h1 className="sr-only">DevWrapped 2026 — your year in code, reimagined</h1>
-          <Logo size={1.45} />
+          <Logo size={1.35} />
           <p className="tagline">Your year in code, reimagined.</p>
         </header>
-        <div className="welcome-spacer" />
         <main className="welcome-cta">
           {me?.login ? (
             <div className="connected-card glass">
-              <Avatar src={me.avatar} size={56} label={`${me.login}'s avatar`} />
-              <div><b>Connected as @{me.login}</b><small>Your session is private and expires in 1 hour.</small></div>
+              <Avatar src={me.avatar} size={52} label={`${me.login}'s avatar`} />
+              <div><b>Connected as @${me.login}</b><small>Your private session expires in one hour.</small></div>
             </div>
           ) : null}
 
+          <label className="consent">
+            <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); setProblem(null); }} />
+            <span>Enable optional AI narrative for the selected profile, using its contribution summary and public repository metadata. Leave unchecked for a facts-only Wrapped. Tokens, private repositories and source code are never sent to AI.</span>
+          </label>
+
           {me?.login ? (
             <button type="button" className="btn btn-pink btn-xl" onClick={() => onConnectedStart(consent)}>
-              <GitHubMark size={30} /> Start my 2026 Wrapped
+              <GitHubMark size={28} /> Start my 2026 Wrapped
             </button>
           ) : (
-            <a className="btn btn-pink btn-xl" href="/api/auth/login"><GitHubMark size={30} /> Connect GitHub</a>
+            <a className="btn btn-pink btn-xl" href="/api/auth/login"><GitHubMark size={28} /> Connect GitHub</a>
           )}
           {me?.login && <button type="button" className="link-btn" onClick={onLogout}>Not you? Disconnect</button>}
 
-          <div className="or-line" role="separator"><span>or</span></div>
+          <div className="or-line" role="separator"><span>or explore a public profile</span></div>
 
           <form className="lookup" onSubmit={submit} noValidate>
-            <label htmlFor="profile" className="pill-label">Paste GitHub Profile URL</label>
+            <label htmlFor="profile" className="pill-label">Paste a GitHub username or profile URL</label>
             <div className="lookup-field">
               <Icon name="link" size={22} />
               <input id="profile" inputMode="url" autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="github.com/username" value={value}
                 onChange={(e) => { setValue(e.target.value); setProblem(null); }} aria-invalid={Boolean(problem)} aria-describedby="lookup-note" maxLength={120} />
-              <button type="submit" className="go-btn" aria-label="Analyze this public profile"><Icon name="arrow" size={22} /></button>
             </div>
+            <button type="submit" className="btn btn-blue btn-xl lookup-submit" disabled={!value.trim()}>
+              Build public Wrapped <Icon name="arrow" size={22} />
+            </button>
+            <p className="lookup-timing" id="lookup-note">Usually takes around 30 seconds. Public lookup uses public GitHub data and does not connect your account.</p>
           </form>
 
-          <label className="consent">
-            <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); setProblem(null); }} />
-            <span>Enable AI-generated narrative using my contribution <em>summary</em> and <em>public</em> repository metadata. Leave unchecked for a facts-only Wrapped. Tokens, private repositories and source code are never sent to AI.</span>
-          </label>
+          <button type="button" className="btn btn-glass btn-xl demo-link" onClick={onDemo}>
+            <Icon name="sparkle" size={20} /> Try the fictional demo
+          </button>
 
           {shown && <p className="alert" role="alert">{shown}</p>}
-
-          <p className="note" id="lookup-note">AI is optional. Without it, DevWrapped still builds the factual journey from GitHub data. Public lookup <b>cannot</b> see private repositories or account data.</p>
+          <p className="note">Public lookup cannot see private repositories or private account activity. AI is optional; facts-only reports work without it.</p>
 
           <details className="privacy">
             <summary>What does connecting do?</summary>
@@ -84,11 +89,9 @@ export function Welcome({ me, error, onConnectedStart, onPublicStart, onDemo, on
               <li>Asks GitHub for the <code>read:user</code> permission only, so contribution totals can be read.</li>
               <li>Your access token is sealed in an encrypted, HTTP-only cookie for one hour and never appears in the browser or in public reports.</li>
               <li>Private repository details are never fetched or displayed. Aggregate private activity can count toward totals if you enabled that on GitHub.</li>
-              <li>Nothing is public unless you explicitly publish it from the share studio, and you can unpublish at any time.</li>
+              <li>Nothing is public unless you explicitly publish it from the share studio, and you can unpublish it at any time.</li>
             </ul>
           </details>
-
-          <button type="button" className="link-btn demo-link" onClick={onDemo}>Or explore the fictional demo journey →</button>
         </main>
       </div>
     </div>
@@ -107,11 +110,17 @@ const ICON_TONES = ["purple", "orange", "blue", "pink", "teal"];
 export function Analysis({ state, onRetry, onBack }: { state: AnalysisState; onRetry: () => void; onBack: () => void }) {
   const [help, setHelp] = useState(false);
   const { done, repos, error, user } = state;
-  const pill = (from: number, to: number) => (done >= to ? "done" : done >= from ? "active" : "wait");
-  const p1 = pill(0, 2), p2 = pill(2, 4), p3 = pill(4, 6);
-  const current = error ? "Stopped" : done >= 6 ? "Ready" : STAGES[Math.min(done, 5)];
+  const current = error ? "Stopped" : state.finished ? "Ready" : state.mode === "demo" ? "Loading fictional demo" : state.mode === "public" ? "Reading public GitHub profile" : "Connecting to your GitHub account";
   const statusLine = error ? "Something went wrong" : state.finished ? "Your journey is ready" : `${current}…`;
   const identity = state.mode === "oauth" ? "Connected to GitHub" : state.mode === "demo" ? "Fictional demo" : "Public profile lookup";
+  const stepLabels = [
+    state.mode === "public" ? "Public profile found" : state.mode === "demo" ? "Fictional demo loaded" : "GitHub account connected",
+    "Public repositories discovered",
+    "Contribution calendar analyzed",
+    "Monthly repository activity checked",
+    "Technology signals identified",
+    "Monthly chapters prepared",
+  ];
 
   return (
     <div className="screen analysis">
@@ -132,15 +141,6 @@ export function Analysis({ state, onRetry, onBack }: { state: AnalysisState; onR
           <div><b>{identity}</b><small>@{user?.login || state.login}</small></div>
           <span className="status-dot" aria-hidden="true"><Icon name={user ? "check" : "hourglass"} size={18} /></span>
         </div>
-
-        <ol className="stage-pills">
-          {[["layers", "Discovering repositories", p1], ["chart", "Analyzing 2026 activity", p2], ["map", "Building your journey", p3]].map(([icon, label, st]) => (
-            <li key={label} className={`stage-pill ${st}`} aria-current={st === "active" ? "step" : undefined}>
-              <span className="pill-ico"><Icon name={st === "done" ? "check" : icon as string} size={18} /></span>{label}
-              <span className="sr-only"> — {st === "done" ? "complete" : st === "active" ? "in progress" : "waiting"}</span>
-            </li>
-          ))}
-        </ol>
 
         <section className="glass repos-card" aria-labelledby="rd">
           <div className="repos-head"><h2 id="rd"><Icon name="layers" size={22} /> Repositories Discovered</h2><span className="count-pill">{repos.length ? `${state.total || repos.length} found` : "searching…"}</span></div>
@@ -168,10 +168,13 @@ export function Analysis({ state, onRetry, onBack }: { state: AnalysisState; onR
           <div className="pp-top"><span className="spinner" aria-hidden="true" /><b>{statusLine}</b><span className="count-pill dark">{Math.min(done, 6)} / 6 steps</span></div>
           <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={6} aria-valuenow={Math.min(done, 6)} aria-label="Analysis steps completed"><i style={{ width: `${(Math.min(done, 6) / 6) * 100}%` }} className={!error && done < 6 ? "pulse" : ""} /></div>
           <ul className="pp-steps">
-            <li className={done >= 1 ? "ok" : ""}><Icon name={done >= 1 ? "check" : "hourglass"} size={16} /> GitHub connected</li>
-            <li className={done >= 2 ? "ok" : ""}><Icon name={done >= 2 ? "check" : "hourglass"} size={16} /> {done >= 2 ? `${state.total} repositories found` : "Finding repositories"}</li>
-            <li className={done >= 6 ? "ok" : ""}><Icon name={done >= 6 ? "check" : "hourglass"} size={16} /> {done >= 6 ? "Wrapped prepared" : "Processing activity"}</li>
+            {stepLabels.map((label, index) => {
+              const complete = done > index;
+              const active = !complete && done === index;
+              return <li key={label} className={complete ? "ok" : active ? "active" : ""}><Icon name={complete ? "check" : "hourglass"} size={16} /> {label}</li>;
+            })}
           </ul>
+          <p className="analysis-time">Usually takes around 30 seconds. GitHub rate limits or larger profiles can make it longer.</p>
           {error && (
             <div className="alert-box" role="alert"><p>{error}</p><div className="btn-row"><button type="button" className="btn btn-pink" onClick={onRetry}>Try again</button><button type="button" className="btn btn-ghost" onClick={onBack}>Back</button></div></div>
           )}
