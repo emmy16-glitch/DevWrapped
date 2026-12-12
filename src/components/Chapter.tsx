@@ -112,8 +112,7 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
 
         <footer className="ch-nav">
           <button type="button" className="sign sign-l" onClick={() => (month > 0 ? onMonth(previousMonth) : onMap())}><Icon name="left" size={18} /> {month > 0 ? `${MONTHS[previousMonth]} 2026` : "Journey map"}</button>
-          <button type="button" className="btn btn-pink btn-xl continue" onClick={cont}>{month < 11 ? "Continue Journey" : "Finish & share"} <Icon name="arrow" size={24} /></button>
-          <button type="button" className="sign sign-r" onClick={() => (month < 11 ? onMonth(nextMonth) : onFinish())}>{month < 11 ? `${MONTHS[nextMonth]} 2026` : "Share"} <Icon name="right" size={18} /></button>
+          <button type="button" className="btn btn-pink btn-xl continue" onClick={cont}>{month < 11 ? `Continue to ${MONTHS[nextMonth]}` : "Finish & share"} <Icon name="arrow" size={24} /></button>
         </footer>
       </div>
     </div>
