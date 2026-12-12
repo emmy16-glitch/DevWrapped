@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1687f8"/><stop offset=".56" stop-color="#7bd5ff"/><stop offset="1" stop-color="#d8f7ff"/></linearGradient>
+ <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#9bef61"/><stop offset="1" stop-color="#26a94d"/></linearGradient>
+ <linearGradient id="path" x2="0" y2="1"><stop stop-color="#fff6a8"/><stop offset=".45" stop-color="#ffd34b"/><stop offset="1" stop-color="#ff9e28"/></linearGradient>
+ <linearGradient id="mount" x2="0" y2="1"><stop stop-color="#d9eaff"/><stop offset="1" stop-color="#7b8dd4"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="18" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <g id="cloud"><ellipse cx="0" cy="24" rx="100" ry="27" fill="#fff"/><circle cx="-47" cy="8" r="34" fill="#fff"/><circle cx="-4" cy="-8" r="52" fill="#fff"/><circle cx="48" cy="7" r="38" fill="#fff"/></g>
+ <g id="tree"><path d="M0 0v75" stroke="#86512e" stroke-width="16" stroke-linecap="round"/><circle cy="-8" r="44" fill="#1f9b4e"/><circle cx="-28" cy="12" r="30" fill="#45c75e"/><circle cx="27" cy="15" r="31" fill="#78dc65"/></g>
+</defs>
+<rect width="1600" height="1200" fill="url(#sky)"/>
+<circle cx="1240" cy="230" r="120" fill="#fff3a4" opacity=".85" filter="url(#glow)"/><circle cx="1240" cy="230" r="76" fill="#fffbd3"/>
+<use href="#cloud" x="150" y="210" opacity=".95"/><use href="#cloud" x="1460" y="380" transform="scale(.85) translate(250 70)" opacity=".9"/><use href="#cloud" x="650" y="130" transform="scale(.55) translate(500 110)" opacity=".75"/>
+<path d="M0 760 190 520 330 660 530 410 730 690 900 470 1100 700 1300 450 1600 740V1200H0Z" fill="url(#mount)" opacity=".78"/>
+<path d="m420 550 110-140 120 155-95-40-34 52-42-54Z M790 610 900 470l118 180-88-54-34 48-42-50Z M1180 600l120-150 130 190-95-52-39 45-42-55Z" fill="#fff" opacity=".8"/>
+<path d="M0 790Q250 660 470 760T900 730T1300 710T1600 770V1200H0Z" fill="#70d95b"/>
+<path d="M0 900Q250 790 500 900T1000 850T1600 870V1200H0Z" fill="url(#hill)"/>
+<path d="M-50 1090C180 1000 300 1030 440 1080S700 1140 820 1040 1000 870 1160 930 1370 1040 1660 910" fill="none" stroke="#e98d26" stroke-width="100" stroke-linecap="round" opacity=".42"/>
+<path d="M-50 1070C180 980 300 1010 440 1060S700 1120 820 1020 1000 850 1160 910 1370 1020 1660 890" fill="none" stroke="url(#path)" stroke-width="70" stroke-linecap="round"/>
+<path d="M-50 1040C180 950 300 980 440 1030S700 1090 820 990 1000 820 1160 880 1370 990 1660 860" fill="none" stroke="#fff6c9" stroke-width="5" stroke-dasharray="3 25" stroke-linecap="round" opacity=".8"/>
+<g opacity=".9"><use href="#tree" x="120" y="870"/><use href="#tree" x="260" y="920" transform="scale(.8) translate(60 180)"/><use href="#tree" x="1410" y="840"/><use href="#tree" x="1510" y="900" transform="scale(.8) translate(300 220)"/></g>
+<g transform="translate(210 590)"><path d="M0 50 90 0l90 50-90 48Z" fill="#5d4be0" stroke="#e4d8ff" stroke-width="8"/><path d="M0 50v100l90 50V98Z" fill="#3b2ba5"/><path d="M180 50v100l-90 50V98Z" fill="#8765ff"/><text x="90" y="87" font-size="54" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#fff">AI</text><ellipse cx="90" cy="210" rx="135" ry="18" fill="#203c8b" opacity=".35"/></g>
+<g transform="translate(1260 560)"><path d="M0 85 95 0l95 85v100H0Z" fill="#7457db" stroke="#f5dfff" stroke-width="8"/><path d="M35 85V40l60-40 60 40v45" fill="#a68aff"/><path d="M65 185v-58q30-45 60 0v58" fill="#342579"/><path d="M95 0V-65" stroke="#ffe36b" stroke-width="8"/><path d="m95-65 78 22-78 23Z" fill="#ffbd3f"/></g>
+<g fill="#fff4b2" opacity=".9"><circle cx="410" cy="850" r="9"/><circle cx="470" cy="920" r="6"/><circle cx="1080" cy="810" r="8"/><circle cx="1190" cy="1030" r="7"/><circle cx="700" cy="960" r="5"/></g>
+<g fill="#ff72c6" stroke="#fff" stroke-width="5"><circle cx="180" cy="1110" r="13"/><circle cx="230" cy="1140" r="10"/><circle cx="1380" cy="1090" r="12"/><circle cx="1450" cy="1120" r="9"/></g>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 3300" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1b7cf0"/><stop offset=".38" stop-color="#8edfff"/><stop offset=".7" stop-color="#c5f6ff"/><stop offset="1" stop-color="#d7f7c3"/></linearGradient>
+ <linearGradient id="mount" x2="0" y2="1"><stop stop-color="#e0edff"/><stop offset="1" stop-color="#687ac4"/></linearGradient>
+ <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#a6ed6a"/><stop offset="1" stop-color="#26934b"/></linearGradient>
+ <linearGradient id="river" x2="0" y2="1"><stop stop-color="#6ff2ff"/><stop offset="1" stop-color="#147bdb"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="10"/></filter>
+ <g id="cloud"><ellipse cx="0" cy="20" rx="75" ry="23" fill="#fff"/><circle cx="-35" cy="7" r="28" fill="#fff"/><circle cx="0" cy="-7" r="38" fill="#fff"/><circle cx="38" cy="8" r="28" fill="#fff"/></g>
+ <g id="tree"><path d="M0 0v65" stroke="#80512f" stroke-width="12"/><circle cy="-12" r="34" fill="#21984d"/><circle cx="-23" cy="7" r="24" fill="#45bd59"/><circle cx="23" cy="7" r="24" fill="#75d65c"/></g>
+ <g id="flower"><circle r="9" fill="#ffe36a"/><g fill="#ff72c6" stroke="#fff" stroke-width="2"><circle cx="0" cy="-13" r="8"/><circle cx="12" cy="-4" r="8"/><circle cx="8" cy="10" r="8"/><circle cx="-8" cy="10" r="8"/><circle cx="-12" cy="-4" r="8"/></g></g>
+</defs>
+<rect width="1000" height="3300" fill="url(#sky)"/>
+<circle cx="760" cy="220" r="95" fill="#fff3a2" opacity=".85"/>
+<use href="#cloud" x="150" y="200"/><use href="#cloud" x="810" y="390"/><use href="#cloud" x="400" y="650" transform="scale(.7) translate(170 280)"/>
+<!-- distant alpine ridge -->
+<path d="M0 650 115 470 215 600 350 340 500 640 650 410 820 650 930 420 1000 520V1050H0Z" fill="url(#mount)" opacity=".88"/>
+<path d="m285 470 65-130 95 150-73-44-26 38-28-44Z M590 530l60-120 90 145-70-42-25 37-30-42Z M850 550l80-130 70 145-68-38-30 35-26-42Z" fill="#fff" opacity=".88"/>
+<!-- floating tech islands -->
+<g transform="translate(65 770)"><path d="M0 70 130 10 255 72 130 130Z" fill="#6a50d4"/><path d="M0 70v34l130 70v-44Z" fill="#4932a7"/><path d="M255 72v34l-125 68v-44Z" fill="#9a78ed"/><rect x="83" y="-38" width="92" height="70" rx="18" fill="#8a54ed" stroke="#f3dcff" stroke-width="7"/><text x="129" y="10" font-size="34" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#fff">AI</text></g>
+<g transform="translate(690 960)"><path d="M0 50 110 0l110 50-110 58Z" fill="#5a83df"/><path d="M0 50v30l110 60v-32Z" fill="#2f56ae"/><path d="M220 50v30l-110 60v-32Z" fill="#82b3ff"/><g fill="#dff8ff" stroke="#6f69e9" stroke-width="5"><path d="M75-45 110-65l35 20v40l-35 20-35-20Z"/><path d="M145-45 180-65l35 20v40l-35 20-35-20Z"/></g></g>
+<!-- layered rolling land -->
+<path d="M0 1030Q220 870 440 1030T900 980T1000 1050V3300H0Z" fill="#75d95a"/>
+<path d="M0 1330Q240 1100 470 1330T1000 1280V3300H0Z" fill="url(#grass)"/>
+<path d="M0 1830Q220 1650 440 1830T1000 1780V3300H0Z" fill="#4fbd50" opacity=".72"/>
+<path d="M0 2420Q260 2200 510 2420T1000 2380V3300H0Z" fill="#a4e86a" opacity=".9"/>
+<!-- river / waterfall -->
+<path d="M610 960C550 1120 690 1250 600 1430S500 1710 630 1870 690 2170 560 2370 500 2680 640 2830" fill="none" stroke="#a5fbff" stroke-width="110" opacity=".65"/>
+<path d="M610 960C550 1120 690 1250 600 1430S500 1710 630 1870 690 2170 560 2370 500 2680 640 2830" fill="none" stroke="url(#river)" stroke-width="68"/>
+<path d="M610 960C550 1120 690 1250 600 1430S500 1710 630 1870 690 2170 560 2370 500 2680 640 2830" fill="none" stroke="#e0ffff" stroke-width="5" stroke-dasharray="4 30" opacity=".8"/>
+<!-- bridge -->
+<g transform="translate(360 1720)"><path d="M0 70Q130-20 260 70" fill="none" stroke="#70533d" stroke-width="20"/><path d="M0 70v40M260 70v40" stroke="#6b4a31" stroke-width="18"/><path d="M-15 110h290" stroke="#c49a65" stroke-width="30"/><path d="M20 78v32M65 58v52M110 49v61M150 49v61M195 58v52M240 78v32" stroke="#8d653d" stroke-width="7"/></g>
+<!-- winding cliff shelves -->
+<path d="M0 1200Q150 1130 280 1200T530 1190" fill="none" stroke="#b7ef75" stroke-width="70" opacity=".55"/><path d="M430 2050Q600 1960 760 2050T1050 2020" fill="none" stroke="#c4f28b" stroke-width="90" opacity=".6"/>
+<!-- small castles and work cabins -->
+<g transform="translate(790 1220)"><path d="M0 100 95 35l95 65v160H0Z" fill="#7854d9" stroke="#f3e0ff" stroke-width="7"/><path d="M40 100V45l55-40 55 40v55" fill="#aa89ff"/><path d="M70 260v-65q25-40 50 0v65" fill="#372577"/><path d="M95 5v-55" stroke="#ffdb64" stroke-width="7"/><path d="m95-50 65 18-65 18Z" fill="#ffb83d"/></g>
+<g transform="translate(90 2250)"><path d="M0 70 90 0l90 70v130H0Z" fill="#e99b4c" stroke="#fff1c8" stroke-width="7"/><path d="M-15 75 90 0l105 75" fill="none" stroke="#754a37" stroke-width="18"/><rect x="66" y="110" width="50" height="90" rx="22" fill="#6a3e35"/><rect x="18" y="95" width="40" height="38" fill="#9ee9ff"/></g>
+<!-- forest groves -->
+<g><use href="#tree" x="80" y="1050"/><use href="#tree" x="155" y="1100"/><use href="#tree" x="920" y="1120"/><use href="#tree" x="870" y="1170"/><use href="#tree" x="80" y="1880"/><use href="#tree" x="165" y="1930"/><use href="#tree" x="900" y="1920"/><use href="#tree" x="830" y="1980"/><use href="#tree" x="90" y="2760"/><use href="#tree" x="175" y="2820"/><use href="#tree" x="880" y="2760"/></g>
+<!-- flower fields -->
+<g><use href="#flower" x="120" y="1450"/><use href="#flower" x="230" y="1510"/><use href="#flower" x="830" y="1540"/><use href="#flower" x="910" y="1610"/><use href="#flower" x="180" y="2100"/><use href="#flower" x="270" y="2170"/><use href="#flower" x="780" y="2240"/><use href="#flower" x="900" y="2310"/><use href="#flower" x="130" y="2950"/><use href="#flower" x="280" y="3020"/><use href="#flower" x="800" y="2940"/><use href="#flower" x="900" y="3070"/></g>
+<!-- crystals and floating code motifs -->
+<g fill="#b5f7ff" stroke="#fff" stroke-width="5" opacity=".85"><path d="M490 880 535 810l45 70-45 80Z"/><path d="M450 2600 490 2530l40 70-40 75Z"/><path d="M740 2880 780 2810l40 70-40 80Z"/></g>
+<g font-family="Arial" font-weight="bold" fill="#fff" stroke="#4f3eb7" stroke-width="5" paint-order="stroke" opacity=".8"><text x="230" y="1700" font-size="60">&lt;/&gt;</text><text x="760" y="2470" font-size="54">{ }</text><text x="230" y="3150" font-size="56">&gt;_</text></g>
+<!-- foreground clouds -->
+<use href="#cloud" x="-5" y="3210"/><use href="#cloud" x="990" y="3160"/>
+</svg>
