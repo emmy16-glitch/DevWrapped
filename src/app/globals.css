@@ -440,3 +440,73 @@ a { color: inherit; }
   .reveal-up { opacity: 1; transform: none; }
   .rays { opacity: 1; }
 }
+
+
+/* ───────────── Mobile journey-map collision fixes ─────────────
+   Foreground scenery is decorative: keep it behind the month controls.
+   Give the final month enough scroll runway to clear the fixed action dock.
+*/
+.map-wrap {
+  padding-bottom: calc(48dvh + 84px + env(safe-area-inset-bottom, 0px));
+}
+.l-front {
+  z-index: 2;
+}
+.map-dock {
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  max-width: calc(100% - 24px);
+}
+@media (max-width: 560px) {
+  .map-wrap {
+    padding-bottom: calc(48dvh + 84px + env(safe-area-inset-bottom, 0px));
+  }
+  .map-dock {
+    width: calc(100% - 24px);
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px 6px 12px;
+  }
+  .dock-text {
+    flex: 0 1 27%;
+    max-width: 27%;
+    font-size: 0.72rem;
+  }
+  .dock-open {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    gap: 5px;
+    padding-inline: 10px;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+  .dock-share {
+    width: 42px;
+    height: 42px;
+  }
+  .node-tip {
+    max-width: 34vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 380px) {
+  .map-dock {
+    width: calc(100% - 16px);
+    gap: 4px;
+    padding-inline: 8px 6px;
+  }
+  .dock-text {
+    flex-basis: 23%;
+    max-width: 23%;
+    font-size: 0.66rem;
+  }
+  .dock-open {
+    padding-inline: 8px;
+    font-size: 0.78rem;
+  }
+  .dock-share {
+    width: 38px;
+    height: 38px;
+  }
+}
