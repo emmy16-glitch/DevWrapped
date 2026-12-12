@@ -96,12 +96,12 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
           <p className="fine tight">Ranked by 2026 contribution count in this report. Stars are current totals.</p>
           {moreProjects.length > 0 && (
             <details className="all-projects">
-              <summary><span>Show the remaining {moreProjects.length} public projects</span><Icon name="chevron-down" size={17} /></summary>
+              <summary><span>Show the remaining {moreProjects.length} public projects</span><Icon name="down" size={17} /></summary>
               <ul className="repo-rows all-repo-rows">
                 {moreProjects.map((r, i) => (
                   <li key={r.name}>
                     <button type="button" className="repo-row as-button" onClick={() => onRepo(r.name)} aria-label={`Open details for ${r.name}`}>
-                      <span className={`repo-ico tone-${["blue", "purple", "teal"][i % 3]}`}><Icon name="folder" size={21} /></span>
+                      <span className={`repo-ico tone-${["blue", "purple", "teal"][i % 3]}`}><Icon name="layers" size={21} /></span>
                       <span className="repo-main"><b>{r.name.split("/")[1] || r.name}</b><i className="vis">public</i>{r.description && <small>{r.description}</small>}<small className="repo-contribution-count">{fmt(r.activity)} contributions in 2026</small></span>
                       <span className="repo-meta">{r.language && <span className="lang"><i style={{ background: LANG_COLORS[r.language] || "#8a7bd8" }} />{r.language}</span>}{r.stars > 0 && <span className="stars"><Icon name="star" size={15} fill /> {compact(r.stars)} current</span>}<Icon name="right" size={16} /></span>
                     </button>
