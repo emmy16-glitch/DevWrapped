@@ -59,7 +59,7 @@ export default async (req) => {
   const consent = body.consent === true;
   const visibility = {
     projects: body.visibility?.projects !== false,
-    commits: body.visibility?.commits !== false,
+    commits: body.visibility?.commits === true && body.visibility?.projects !== false,
     skills: body.visibility?.skills !== false,
   };
 
