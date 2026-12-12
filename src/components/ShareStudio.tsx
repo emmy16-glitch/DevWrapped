@@ -10,7 +10,7 @@ const FORMATS: { id: Format; label: string; ratio: string }[] = [
 ];
 const ALL_STATS = Object.keys(STAT_LABELS) as StatKey[];
 const THEME_SWATCH: Record<Theme, string> = {
-  classic: "linear-gradient(135deg,#2a86f2,#3fbf4e)", night: "linear-gradient(135deg,#0c0f3a,#5b3fd0)", cyber: "linear-gradient(135deg,#12002e,#00e5ff)",
+  classic: "linear-gradient(135deg,#2a86f2,#3fbf4e)", night: "linear-gradient(135deg,#080b27,#343b86)", cyber: "linear-gradient(135deg,#12002e,#00e5ff)",
   forest: "linear-gradient(135deg,#bfe9c9,#2e8b57)", sunset: "linear-gradient(135deg,#ff7a59,#8e3a8f)",
 };
 
@@ -172,7 +172,7 @@ export function ShareStudio({ report, publicMode, isOwner, onBack, onPatch, onUn
               {publicUrl ? (
                 <>
                   <div className="url-row"><input readOnly value={publicUrl} aria-label="Public report link" onFocus={(e) => e.currentTarget.select()} /><button type="button" className="round-btn round-soft" aria-label="Copy public link" onClick={() => copy(publicUrl, "Link")}><Icon name="copy" size={20} /></button></div>
-                  {isOwner ? <><p className="fine tight">You can remove this link at any time. Unpublishing stops the link from working immediately.</p><button type="button" className="btn btn-ghost btn-sm" onClick={unpublish} disabled={busy}>{busy ? "Working…" : "Unpublish this report"}</button></> : null}
+                  {isOwner ? <><p className="fine tight">This link has no automatic expiry. It stays public until you unpublish it; removing it stops the link from working immediately.</p><button type="button" className="btn btn-ghost btn-sm" onClick={unpublish} disabled={busy}>{busy ? "Working…" : "Unpublish this report"}</button></> : null}
                 </>
               ) : canPublish ? (
                 <>
