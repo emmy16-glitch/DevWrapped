@@ -16,7 +16,9 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
   const stars = report.publicSummary?.stars ?? report.repos.reduce((a, r) => a + (r.stars || 0), 0);
   const repositoryCount = report.publicSummary?.repositories ?? report.repos.length;
   const highlights = timelineHighlights(report) as { month: number; short: string; note: string }[];
-  const featured = [...report.repos].sort((a, b) => b.activity - a.activity).slice(0, 3);
+  const allProjects = [...report.repos].sort((a, b) => b.activity - a.activity);
+  const featured = allProjects.slice(0, 3);
+  const moreProjects = allProjects.slice(3);
   const arch = archetype(report) as { name: string; source: string; tags: string[] };
   const archetypeCopy = `${fmt(report.stats.total)} contributions across ${fmt(report.stats.active)} active days and ${fmt(report.repos.length)} public repositories. ${report.languages[0]?.[0] ? `${report.languages[0][0]} is the most common primary language in your repository evidence.` : "No single primary language dominates the public repository evidence."} This is a playful label based on visible activity, not a measure of personality or mastery.`;
   const cardRef = useReveal<HTMLDivElement>();
@@ -77,7 +79,7 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
         </section>
 
         <section className="glass featured reveal-up" ref={prRef} aria-labelledby="fp">
-          <div className="repos-head"><h2 id="fp"><Icon name="layers" size={22} /> Featured Projects from 2026</h2><span className="count-pill">{featured.length} highlight{featured.length === 1 ? "" : "s"}</span></div>
+          <div className="repos-head"><h2 id="fp"><Icon name="layers" size={22} /> Featured Projects from 2026</h2><span className="count-pill">Top {featured.length} · {allProjects.length} public projects</span></div>
           {featured.length ? (
             <ul className="repo-rows">
               {featured.map((r, i) => (
@@ -92,6 +94,23 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
             </ul>
           ) : <p className="empty">{report.visibility && !report.visibility.projects ? "The owner chose not to show projects publicly." : "No public repositories with 2026 activity were found."}</p>}
           <p className="fine tight">Ranked by 2026 contribution count in this report. Stars are current totals.</p>
+          {moreProjects.length > 0 && (
+            <details className="all-projects">
+              <summary><span>Show the remaining {moreProjects.length} public projects</span><Icon name="chevron-down" size={17} /></summary>
+              <ul className="repo-rows all-repo-rows">
+                {moreProjects.map((r, i) => (
+                  <li key={r.name}>
+                    <button type="button" className="repo-row as-button" onClick={() => onRepo(r.name)} aria-label={`Open details for ${r.name}`}>
+                      <span className={`repo-ico tone-${["blue", "purple", "teal"][i % 3]}`}><Icon name="folder" size={21} /></span>
+                      <span className="repo-main"><b>{r.name.split("/")[1] || r.name}</b><i className="vis">public</i>{r.description && <small>{r.description}</small>}<small className="repo-contribution-count">{fmt(r.activity)} contributions in 2026</small></span>
+                      <span className="repo-meta">{r.language && <span className="lang"><i style={{ background: LANG_COLORS[r.language] || "#8a7bd8" }} />{r.language}</span>}{r.stars > 0 && <span className="stars"><Icon name="star" size={15} fill /> {compact(r.stars)} current</span>}<Icon name="right" size={16} /></span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="fine tight">The list includes public repositories discovered from 2026 activity and creation signals. Private repositories are not displayed.</p>
+            </details>
+          )}
         </section>
 
         <section className="archetype reveal-up" ref={arRef} aria-labelledby="ar">
