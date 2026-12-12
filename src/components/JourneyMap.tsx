@@ -90,7 +90,8 @@ export function JourneyMap({ report, month, onActive, onOpen, onBack, onShare }:
       const vh = window.innerHeight;
       const scrolled = Math.max(0, -r.top);
       el.style.setProperty("--sy", `${scrolled}px`);
-      el.style.setProperty("--p", String(Math.min(1, Math.max(0, scrolled / Math.max(1, r.height - vh))));
+      const progress = Math.min(1, Math.max(0, scrolled / Math.max(1, r.height - vh)));
+      el.style.setProperty("--p", String(progress));
       const vel = Math.max(-1, Math.min(1, (window.scrollY - lastY) / 60));
       lastY = window.scrollY;
       el.style.setProperty("--v", vel.toFixed(2));
