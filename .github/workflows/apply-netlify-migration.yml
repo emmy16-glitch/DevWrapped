@@ -5,7 +5,7 @@ on:
     branches:
       - migration/netlify-nextjs-ui
     paths:
-      - migration/devwrapped-netlify-migration.tar.xz
+      - migration/payload/**
 
 permissions:
   contents: write
@@ -29,8 +29,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="migration/devwrapped-netlify-migration.tar.xz"
-          test -f "$ARCHIVE"
+          ARCHIVE="/tmp/devwrapped-netlify-migration.tar.xz"
+          cat migration/payload/part-*.b64 | base64 --decode > "$ARCHIVE"
           echo "8a94b5ad941d67c2992c3ffc0f1b1f89abdb78b137699b15ec1d870151c9a865  $ARCHIVE" | sha256sum -c -
           if tar -tJf "$ARCHIVE" | grep -E '(^/|(^|/)\.\.(/|$))'; then
             echo "Unsafe path detected in migration archive."
@@ -41,7 +41,7 @@ jobs:
           rm -rf src/app/api/auth src/app/api/report src/app/api/shared src/db
           rm -f src/server/http.ts src/server/redact.ts
           tar -xJf "$ARCHIVE" -C .
-          rm -f "$ARCHIVE"
+          rm -rf migration
 
       - name: Install dependencies and validate the migrated application
         env:
