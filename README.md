@@ -20,7 +20,7 @@ The product flow is:
 
 The fantasy world is a storytelling presentation, not a game. There are no XP, coins, rewards, quests, levels or competitive scores.
 
-The repository tracks the nine original design-reference PNGs from the supplied upload (images 01–07, 09 and 10). The separately supplied repository-modal reference was inspected during this migration; the modal is implemented from that reference and the written product specification. The UI scene artwork is included as lightweight original SVGs in `public/art/`.
+The repository includes the nine supplied PNG design references (images 01–07, 09 and 10). The separately supplied repository-modal reference was used with the written specification to implement the repository detail modal. The UI scene artwork is included as lightweight original SVGs in `public/art/`.
 
 ## Architecture: Next.js on Netlify
 
@@ -34,7 +34,7 @@ The ZIP's React/Next.js UI is retained as the actual application frontend. It is
 - **GitHub data:** GitHub GraphQL API for annual contribution calendar/totals, public repositories, monthly contribution evidence and dated key commits.
 - **AI:** OpenAI-compatible SDK from a server-side function, using Netlify AI Gateway credentials when configured.
 
-Netlify supports the Next.js App Router, route handlers, server rendering and streaming. The current UI's report progress stream is handled by a Netlify Function so Netlify's platform rate limit remains in place. Netlify Database is used directly for report publishing, shared-report retrieval and owner-only unpublishing.
+Netlify supports the Next.js App Router, route handlers and response streaming through its automatically managed OpenNext adapter. The report progress stream is handled by a Netlify Function so Netlify's platform rate limit remains in place. Netlify Database is used directly for report publishing, shared-report retrieval and owner-only unpublishing.
 
 ## Local setup
 
@@ -94,6 +94,18 @@ See `.env.example`. OAuth secrets, GitHub tokens and AI credentials remain serve
 - AI-generated descriptions are interpretation, not verified metrics. The app distinguishes factual GitHub evidence from generated narrative.
 - Publishing is explicit and opt-in. The public visibility choices are applied before data is stored. The owner can unpublish at any time.
 - The demo uses fictional data and is labelled as fictional throughout.
+
+## Migration verification
+
+The migration was committed on `migration/netlify-nextjs-ui` in [commit c561ad4](https://github.com/emmy16-glitch/DevWrapped/commit/c561ad4fcab8b06d4556110e3c18ea895cfa4671).
+
+The GitHub Actions migration run completed successfully:
+- 19 automated tests passed.
+- TypeScript typecheck passed.
+- ESLint passed with zero errors (three non-blocking unused-directive warnings remain).
+- Next.js production build completed successfully.
+
+This confirms the source builds; it is **not** a claim that the site has already been deployed or that live GitHub OAuth, Netlify Database and AI Gateway have been configured. Those integrations must be verified on a Netlify deploy preview.
 
 ## Verification
 
