@@ -53,7 +53,7 @@ export default function DevWrapped({ initialReport, publicMode = false, loadErro
     const q = new URLSearchParams(location.search);
     const err = q.get("error");
     if (err === "oauth") setNotice("GitHub sign-in did not complete. Please try again, or paste a public profile URL instead.");
-    if (err === "oauth-config") setNotice("GitHub sign-in is not configured on this server yet. You can still use a public profile URL (if a server token is set) or the fictional demo.");
+    if (err === "oauth-config") setNotice("GitHub sign-in needs setup in Netlify. Add GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET and a 32+ character SESSION_SECRET under Site configuration → Environment variables, then redeploy. See docs/NETLIFY_GITHUB_OAUTH_SETUP.md in the GitHub repository.");
     if (err || q.get("connected")) window.history.replaceState(window.history.state, "", location.pathname);
     const pop = (e: PopStateEvent) => {
       const st = e.state as { dw?: boolean; screen?: Screen; month?: number } | null;
