@@ -18,7 +18,7 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
   const highlights = timelineHighlights(report) as { month: number; short: string; note: string }[];
   const featured = [...report.repos].sort((a, b) => b.activity - a.activity).slice(0, 3);
   const arch = archetype(report) as { name: string; source: string; tags: string[] };
-  const archetypeCopy = report.ai?.story || `${fmt(report.stats.total)} contributions across ${fmt(report.stats.active)} active days. ${report.languages[0]?.[0] ? `${report.languages[0][0]} is the most common primary language across your public repositories.` : "Your public repositories do not show one dominant primary language."}`;
+  const archetypeCopy = `${fmt(report.stats.total)} contributions across ${fmt(report.stats.active)} active days and ${fmt(report.repos.length)} public repositories. ${report.languages[0]?.[0] ? `${report.languages[0][0]} is the most common primary language in your repository evidence.` : "No single primary language dominates the public repository evidence."} This is a playful label based on visible activity, not a measure of personality or mastery.`;
   const cardRef = useReveal<HTMLDivElement>();
   const tlRef = useReveal<HTMLDivElement>();
   const prRef = useReveal<HTMLDivElement>();
@@ -84,7 +84,7 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
                 <li key={r.name}>
                   <button type="button" className="repo-row as-button" onClick={() => onRepo(r.name)} aria-label={`Open details for ${r.name}`}>
                     <span className={`repo-ico tone-${["blue", "purple", "teal"][i % 3]}`}><Icon name={["rocket", "chart", "laptop"][i % 3]} size={22} /></span>
-                    <span className="repo-main"><b>{r.name.split("/")[1] || r.name}</b><i className="vis">public</i><small>{r.description || ""}</small><small className="repo-contribution-count">{fmt(r.activity)} contributions in 2026</small></span>
+                    <span className="repo-main"><b>{r.name.split("/")[1] || r.name}</b><i className="vis">public</i>{r.description && <small>{r.description}</small>}<small className="repo-contribution-count">{fmt(r.activity)} contributions in 2026</small></span>
                     <span className="repo-meta">{r.language && <span className="lang"><i style={{ background: LANG_COLORS[r.language] || "#8a7bd8" }} />{r.language}</span>}{r.stars > 0 && <span className="stars"><Icon name="star" size={15} fill /> {compact(r.stars)} current</span>}<Icon name="right" size={16} /></span>
                   </button>
                 </li>
