@@ -9,7 +9,7 @@ const LANG_COLORS: Record<string, string> = { TypeScript: "#3178c6", JavaScript:
 const TL_ICONS = ["sparkle", "bolt", "branch", "star"];
 
 export function Overview({ report, publicMode, isOwner, onBack, onJourney, onShare, onStory, onRepo, onUnpublish, onLogout }: {
-  report: Report; publicMode: boolean; isOwner: boolean;
+  report: Report; publicMode: boolean; isOwner: boolean; hasSession: boolean;
   onBack: () => void; onJourney: () => void; onShare: () => void; onStory: () => void; onRepo: (name: string) => void; onUnpublish: () => void; onLogout: () => void;
 }) {
   const first = (report.user.name || report.user.login).split(/\s+/)[0];
@@ -34,7 +34,7 @@ export function Overview({ report, publicMode, isOwner, onBack, onJourney, onSha
         <div className="topbar">
           {publicMode ? <IconButton icon="back" label="Create your own Wrapped" href="/" /> : <IconButton icon="back" label="Back to start" onClick={onBack} />}
           <Logo small />
-          <div className="topbar-actions"><IconButton icon="share" label="Open share studio" onClick={onShare} />{isOwner && <IconButton icon="log-out" label="Log out of GitHub" onClick={onLogout} />}</div>
+          <div className="topbar-actions"><IconButton icon="share" label="Open share studio" onClick={onShare} />{hasSession && <IconButton icon="log-out" label="Log out of GitHub" onClick={onLogout} />}</div>
         </div>
 
         {publicMode && (
