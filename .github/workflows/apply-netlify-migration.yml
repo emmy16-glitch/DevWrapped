@@ -5,7 +5,7 @@ on:
     branches:
       - migration/netlify-nextjs-ui
     paths:
-      - migration/devwrapped-netlify-migration.tar.xz
+      - migration/UPLOAD_COMPLETE
 
 permissions:
   contents: write
@@ -25,12 +25,19 @@ jobs:
         with:
           node-version: 22
 
+      - name: Reassemble migration archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p migration/parts
+          test -n "$(find migration/parts -maxdepth 1 -name '*.b64' -print -quit)"
+          cat migration/parts/part-*.b64 | base64 --decode > migration/devwrapped-netlify-migration.tar.xz
+
       - name: Verify and extract migration bundle
         shell: bash
         run: |
           set -euo pipefail
           ARCHIVE="migration/devwrapped-netlify-migration.tar.xz"
-          test -f "$ARCHIVE"
           echo "8a94b5ad941d67c2992c3ffc0f1b1f89abdb78b137699b15ec1d870151c9a865  $ARCHIVE" | sha256sum -c -
           if tar -tJf "$ARCHIVE" | grep -E '(^/|(^|/)\.\.(/|$))'; then
             echo "Unsafe path detected in migration archive."
