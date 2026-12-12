@@ -40,16 +40,16 @@ This is not a generic analytics dashboard and must not become one.
 4. Every image in `docs/design-references/`.
 5. Root `README.md`.
 6. `package.json`.
-7. Existing frontend files in `public/`.
-8. Existing analytics, GitHub, session, shell and AI code in `lib/`.
-9. All Netlify Functions and database migrations.
+7. Existing Next.js pages and React components in `src/app/` and `src/components/`.
+8. Analytics, monthly GitHub data, session, redaction and AI code in `lib/`.
+9. All Netlify Functions and SQL database migrations.
 10. Existing tests and CI workflow.
 
 Do not rely on an old conversation summary or on image filenames alone. Inspect the current repository state and the actual files.
 
 ### 2.2 Open every design image individually
 
-At the approved reference commit, the uploaded PNGs are:
+The complete approved reference set now contains these ten original PNGs (all are included in `docs/design-references/`):
 
 - `01-public-wrapped-summary.png`
 - `02-grand-reveal-curtain-opening.png`
@@ -58,12 +58,13 @@ At the approved reference commit, the uploaded PNGs are:
 - `05-github-analysis-and-repository-discovery.png`
 - `06-interactive-january-december-journey-map.png`
 - `07-month-chapter-april-builder-phase.png`
+- `08-repository-details-pooltrace-modal.png`
 - `09-scrolling-parallax-journey-map.png`
 - `10-month-chapter-september-momentum-phase.png`
 
 Open each original image at readable resolution. Inspect the composition, exact visual hierarchy, colour palette, illustration style, layout, typography, card treatments, controls, environmental details and interaction implications. Do not merely read the README descriptions.
 
-The design README also specifies `08-repository-details-pooltrace-modal.png`, but this image was not present in the inspected reference commit. Check the current default branch in case it has since been uploaded. If it remains absent, implement the modal from the written requirements in this document and the visual language of the other images. Do not invent a claim that you inspected a missing image.
+The repository tracks images 01–07, 09 and 10. The separately supplied repository-detail modal reference was inspected during migration; implement and maintain its behavior as specified below without claiming that the image file is tracked in the repository.
 
 If a preview fails, retrieve the exact raw image from GitHub and inspect it another way. If an asset genuinely cannot be accessed, record that limitation accurately.
 
@@ -87,50 +88,36 @@ Do not stop after producing a design audit. Once the audit is complete, implemen
 
 ## 3. Existing application — preserve and improve
 
-The inspected repository is already an application, not an empty starter. Its current architecture includes:
+The current application is implemented as a Next.js App Router experience deployed through Netlify's automatically managed OpenNext adapter. The ZIP's React/Next.js screens and motion system are retained as the frontend; server-side integrations are routed through Netlify Functions and Netlify Database.
 
-- Node.js 22 and ES modules.
-- Static HTML, CSS and browser JavaScript in `public/`.
-- Netlify Functions for server-side endpoints.
-- GitHub GraphQL API integration in `lib/github.js`.
-- Annual analytics and evidence-based skill signals in `lib/analytics.js`.
+Current architecture:
+
+- Node.js 22, Next.js App Router and React client components.
+- `src/app/` for the welcome, public Wrapped and metadata routes.
+- `src/components/` for onboarding, analysis, reveal, overview, journey map, chapters, repository modal and share studio.
+- `public/art/` for the original lightweight SVG scene backgrounds required by the UI.
+- Netlify Functions in `netlify/functions/` for OAuth, streaming report generation and public-report retrieval/unpublishing.
+- GitHub GraphQL API integration in `lib/github.js`, including dated monthly contribution and commit evidence.
+- Annual analytics, monthly calculations and evidence-based skill signals in `lib/analytics.js` and `lib/monthly.js`.
 - AI enrichment in `lib/intelligence.js`.
-- Encrypted session handling in `lib/session.js`.
-- Existing story and share experience in `public/experience.js` and `public/story-data.js`.
-- Netlify Database/PostgreSQL for opt-in published reports.
-- Existing tests under `tests/`.
+- AES-GCM encrypted, HTTP-only session handling in `lib/session.js`.
+- Netlify Database/PostgreSQL through `@netlify/database` for opt-in published reports.
+- SQL migrations in `netlify/database/migrations/`.
+- Unit tests under `tests/`.
 
-Important existing files include:
-
-- `public/index.html`
-- `public/app.js`
-- `public/experience.js`
-- `public/style.css`
-- `public/story-data.js`
-- `public/sample.js`
-- `lib/github.js`
-- `lib/analytics.js`
-- `lib/intelligence.js`
-- `lib/session.js`
-- `netlify/functions/auth.js`
-- `netlify/functions/report.js`
-- `netlify/functions/preview.js`
-- `netlify/functions/shared.js`
-- `netlify/database/migrations/`
-- `tests/`
-
-The current frontend has an editorial/dark analytics presentation and an existing eight-slide story experience. The new reference direction is a substantial visual and interaction evolution. Preserve the useful backend and story/share capabilities, and deliberately integrate or extend the existing story flow. Do not silently remove working features or replace secure integrations with mock data.
-
-Before editing, inspect the actual current code and identify what is implemented, incomplete, fragile or missing. Do not assume this brief's description overrides the current source.
+The public report page is server-rendered by Next.js and reads its published report from Netlify Database. The report-generation endpoint remains a Netlify Function so the six-per-minute platform rate limit is enforced by Netlify rather than by an unreliable process-local counter.
 
 ### Existing commands
 
 - `npm test`
+- `npm run typecheck`
+- `npm run lint`
 - `npm run build`
 - `npm run check`
-- `npm run dev`
+- `npm run dev` (Netlify Dev, including local function routing)
+- `npm run dev:next` (Next.js UI-only development)
 
-Use the repository's existing package scripts and Node version. Do not casually replace the stack or introduce a large framework migration unless a specific, documented technical need makes it worthwhile.
+Use Node.js 22. Do not add `DATABASE_URL` for hosted Netlify Database, and do not run `drizzle-kit push` against the hosted database. Database schema changes must be committed as SQL migrations under `netlify/database/migrations/`.
 
 ## 4. Visual direction
 

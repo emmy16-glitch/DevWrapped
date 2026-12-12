@@ -1,4 +1,12 @@
 node_modules/
+.next/
 .netlify/
-.env*
+out/
+build/
+coverage/
+.env
+.env.*
 !.env.example
+*.log
+.DS_Store
+*.tsbuildinfo

@@ -1,0 +1,258 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { MONTHS, SHORT, chapter, monthState, weekLabels } from "../../lib/chapters.js";
+import type { Chapter, MonthRepo, Report } from "./types";
+import { Cloud, Icon, IconButton, Logo, Mascot, Section, compact, fmt } from "./ui";
+
+const LANG_COLORS: Record<string, string> = { TypeScript: "#3178c6", JavaScript: "#f1c40f", Python: "#3fa34d", Rust: "#b7410e", Go: "#00add8", Java: "#e76f00", Ruby: "#cc342d", PHP: "#777bb3", Swift: "#f05138", Kotlin: "#a97bff", HTML: "#e34c26", CSS: "#7b3fe4" };
+
+export function ChapterView({ report, month, paused, onMonth, onMap, onShare, onRepo, onFinish }: {
+  report: Report; month: number; paused: boolean;
+  onMonth: (m: number) => void; onMap: () => void; onShare: () => void; onRepo: (name: string) => void; onFinish: () => void;
+}) {
+  const ch = chapter(report, month) as unknown as Chapter;
+  const [open, setOpen] = useState({ projects: true, skills: false, commits: false, changes: false });
+  const toggle = (k: keyof typeof open) => setOpen((o) => ({ ...o, [k]: !o[k] }));
+  const states = MONTHS.map((_: string, m: number) => monthState(report, m) as string);
+  const mo = ch.mo;
+  const ready = ch.state === "active";
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [month]);
+  useEffect(() => {
+    if (paused) return;
+    const k = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "ArrowRight" && month < 11) onMonth(month + 1);
+      if (e.key === "ArrowLeft" && month > 0) onMonth(month - 1);
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [month, onMonth, paused]);
+
+  const cont = () => (month < 11 ? onMonth(month + 1) : onFinish());
+  const projectsHidden = report.visibility?.projects === false;
+  const skillsHidden = report.visibility?.skills === false;
+  const commitsHidden = report.visibility?.commits === false || projectsHidden;
+  const strip = mo.repoDetail && ready && !projectsHidden;
+
+  return (
+    <div className="screen chapter" data-state={ch.state}>
+      <div className="scene-bg scene-meadow" aria-hidden="true" />
+      <div className="sky-fx" aria-hidden="true"><Cloud className="cloud-a" /><Cloud className="cloud-c" /></div>
+      <div className="stage wide chapter-stage" key={month}>
+        <div className="topbar">
+          <IconButton icon="back" label="Back to journey map" onClick={onMap} tone="pink" />
+          <Logo small />
+          <IconButton icon="share" label="Open share studio" onClick={onShare} tone="pink" />
+        </div>
+
+        <nav className="journey-strip" aria-label="Your dev journey: choose a month">
+          <span className="js-title">Your Dev Journey</span>
+          <ol>
+            {states.map((s: string, m: number) => (
+              <li key={m}>
+                <button type="button" className={`${s} ${m === month ? "cur" : ""}`} aria-current={m === month ? "step" : undefined} aria-label={`${MONTHS[m]} 2026${s === "future" ? " (not reached yet)" : s === "empty" ? " (no recorded activity)" : ""}`} onClick={() => onMonth(m)}>
+                  {m === month ? <Icon name="book" size={14} /> : s === "active" ? <Icon name="check" size={12} /> : null}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <header className="ch-hero">
+          <div className="ch-mascot" aria-hidden="true"><Mascot size={128} laptop /></div>
+          <span className="chapter-tag"><Icon name="book" size={18} /> Chapter {ch.number}</span>
+          <h1 className="ch-title">{ch.name} <em>2026</em></h1>
+          <p className="ch-ribbon"><Icon name="bolt" size={16} /> {ch.title}</p>
+          <p className="ch-narrative">{ch.narrative}</p>
+        </header>
+
+        {ch.state === "future" ? (
+          <div className="glass notice-card"><Icon name="hourglass" size={30} /><p>{ch.insight}</p></div>
+        ) : (
+          <>
+            <div className="bubbles" role="list" aria-label={`${ch.name} statistics`}>
+              <div className="bubble b-purple" role="listitem"><Icon name="branch" size={24} /><b>{fmt(mo.total)}</b><small>Contributions</small></div>
+              <div className="bubble b-blue" role="listitem"><Icon name="layers" size={24} /><b>{mo.repoDetail ? fmt(ch.repos.length) : "—"}</b><small>{mo.repoDetail ? "Repos active" : "Repos: n/a"}</small></div>
+              <div className="bubble b-gold" role="listitem"><Icon name="calendar" size={24} /><b>{fmt(mo.activeDays)}</b><small>Active days</small></div>
+              <div className="bubble b-green" role="listitem"><Icon name="laptop" size={24} /><b className="stack">{ch.stack || "—"}</b><small>{ch.stack ? "Top languages" : "No language data"}</small></div>
+              <div className="bubble b-pink insight" role="listitem"><span className="insight-tag"><Icon name="sparkle" size={14} fill /> Key Insight</span><p>{ch.insight}</p></div>
+            </div>
+            {strip && <p className="mini-stats" aria-label="Pull requests, issues and reviews this month"><span><b>{fmt(mo.pullRequests)}</b> pull requests</span><span><b>{fmt(mo.issues)}</b> issues</span><span><b>{fmt(mo.reviews)}</b> reviews</span></p>}
+          </>
+        )}
+
+        {ready && (
+          <div className="sections">
+            <Section id="projects" icon="rocket" tone="peach" title="Projects this month" subtitle="Public repositories with recorded activity this month." open={open.projects} onToggle={() => toggle("projects")}>
+              {projectsHidden ? <p className="empty light">The owner chose not to share project details in this public Wrapped.</p> : <ProjectsCarousel mo={mo} repos={ch.repos} onRepo={onRepo} />}
+            </Section>
+            <Section id="skills" icon="cap" tone="lilac" title="Technologies seen" subtitle="Signals from this month's active public repositories." open={open.skills} onToggle={() => toggle("skills")}>
+              {skillsHidden ? <p className="empty light">The owner chose not to share technology signals publicly.</p> : projectsHidden ? <p className="empty light">Technology signals are shared at annual level, but monthly repository evidence is hidden with project details.</p> : <SkillMap ch={ch} onRepo={onRepo} />}
+            </Section>
+            <Section id="commits" icon="branch" tone="rose" title="Key commits" subtitle="Real commits from your most active repos this month." open={open.commits} onToggle={() => toggle("commits")}>
+              {commitsHidden ? <p className="empty light">The owner chose not to share commit messages publicly.</p> : <Commits ch={ch} />}
+            </Section>
+            <Section id="changes" icon="chart" tone="sky" title="What changed" subtitle="How this month compares with the one before it." open={open.changes} onToggle={() => toggle("changes")}>
+              <Changes ch={ch} />
+            </Section>
+          </div>
+        )}
+
+        {ch.state === "empty" && <div className="glass notice-card"><Icon name="book" size={30} /><p>{ch.insight}</p></div>}
+
+        <footer className="ch-nav">
+          <button type="button" className="sign sign-l" onClick={() => (month > 0 ? onMonth(month - 1) : onMap())}><Icon name="left" size={18} /> {month > 0 ? `${MONTHS[month - 1]} 2026` : "Journey map"}</button>
+          <button type="button" className="btn btn-pink btn-xl continue" onClick={cont}>{month < 11 ? "Continue Journey" : "Finish & share"} <Icon name="arrow" size={24} /></button>
+          <button type="button" className="sign sign-r" onClick={() => (month < 11 ? onMonth(month + 1) : onFinish())}>{month < 11 ? `${MONTHS[month + 1]} 2026` : "Share"} <Icon name="right" size={18} /></button>
+        </footer>
+        <div className="ch-progress">
+          <button type="button" className="link-btn light" onClick={onMap}><Icon name="map" size={16} /> Return to journey map</button>
+          <ol aria-label={`Chapter ${ch.number} of 12`}>{MONTHS.map((_: string, m: number) => <li key={m}><button type="button" className={m === month ? "cur" : m < month ? "past" : ""} aria-label={`Go to ${MONTHS[m]}`} aria-current={m === month ? "step" : undefined} onClick={() => onMonth(m)} /></li>)}</ol>
+          <small>Chapter {ch.number} of 12 · use ← → keys to travel</small>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProjectsCarousel({ mo, repos, onRepo }: { mo: Chapter["mo"]; repos: MonthRepo[]; onRepo: (n: string) => void }) {
+  const track = useRef<HTMLUListElement>(null);
+  const [idx, setIdx] = useState(0);
+  const onScroll = () => {
+    const t = track.current;
+    if (!t || !t.firstElementChild) return;
+    const w = (t.firstElementChild as HTMLElement).offsetWidth + 12;
+    setIdx(Math.round(t.scrollLeft / w));
+  };
+  const by = (d: number) => { const t = track.current; if (t?.firstElementChild) t.scrollBy({ left: d * ((t.firstElementChild as HTMLElement).offsetWidth + 12), behavior: "smooth" }); };
+  if (!mo.repoDetail) return <p className="empty light">Repository-level activity for this month could not be retrieved, so only the calendar totals above are shown.</p>;
+  if (!repos.length) return <p className="empty light">No public repository activity was recorded this month. Private work can still count toward the totals above, but its details are never shown.</p>;
+  return (
+    <div className="carousel">
+      <ul className="track" ref={track} onScroll={onScroll} aria-label="Repositories active this month">
+        {repos.map((r, i) => (
+          <li key={r.name} className={`pcard tint-${i % 3}`}>
+            <button type="button" onClick={() => onRepo(r.name)} aria-label={`Open details for ${r.name}`}>
+              <span className="pc-top"><span className={`repo-ico tone-${["blue", "purple", "teal"][i % 3]}`}>{(r.name.split("/")[1] || r.name)[0].toUpperCase()}</span><b>{r.name.split("/")[1] || r.name}</b></span>
+              <span className="pc-desc">{r.description || "No description provided."}</span>
+              <span className="pc-tags">
+                {r.language && <span className="tag"><i style={{ background: LANG_COLORS[r.language] || "#8a7bd8" }} />{r.language}</span>}
+                <span className="tag ok"><Icon name="check" size={12} /> {fmt(r.commits)} commit{r.commits === 1 ? "" : "s"}</span>
+                {r.pullRequests > 0 && <span className="tag">{fmt(r.pullRequests)} PR{r.pullRequests === 1 ? "" : "s"}</span>}
+                {r.stars !== null && <span className="tag">★ {compact(r.stars)} now</span>}
+              </span>
+              <span className="pc-go" aria-hidden="true"><Icon name="right" size={18} /></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {repos.length > 1 && (
+        <div className="car-ctl">
+          <button type="button" className="round-btn round-soft" onClick={() => by(-1)} aria-label="Previous repository" disabled={idx <= 0}><Icon name="left" size={18} /></button>
+          <span className="dots" aria-hidden="true">{repos.slice(0, 8).map((r, i) => <i key={r.name} className={i === idx ? "on" : ""} />)}</span>
+          <button type="button" className="round-btn round-pink" onClick={() => by(1)} aria-label="Next repository" disabled={idx >= repos.length - 1}><Icon name="right" size={18} /></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SkillMap({ ch, onRepo }: { ch: Chapter; onRepo: (n: string) => void }) {
+  const [sel, setSel] = useState<string | null>(null);
+  const skills = ch.skills.slice(0, 6);
+  if (!skills.length) return <p className="empty light">No technology signals were detected in this month&rsquo;s public repositories. Signals come from primary languages and current dependency files.</p>;
+  const left = skills.slice(0, Math.ceil(skills.length / 2)), right = skills.slice(Math.ceil(skills.length / 2));
+  const active = skills.find((s) => s.name === sel);
+  const node = (s: (typeof skills)[number], i: number) => (
+    <li key={s.name}><button type="button" className={`skill-node sk-${i % 6} ${sel === s.name ? "on" : ""}`} aria-pressed={sel === s.name} onClick={() => setSel(sel === s.name ? null : s.name)}><span>{s.name}</span><small>{s.projects} repo{s.projects === 1 ? "" : "s"}</small></button></li>
+  );
+  return (
+    <div className="skillmap">
+      <div className="sm-board">
+        <ul className="sm-col">{left.map((s, i) => node(s, i))}</ul>
+        <div className="sm-hub" aria-hidden="true"><span>&lt;/&gt;</span><b>{ch.name} skill map</b></div>
+        <ul className="sm-col">{right.map((s, i) => node(s, i + left.length))}</ul>
+      </div>
+      <div className="sm-foot"><span><Icon name="star" size={16} fill /> {skills.length} technolog{skills.length === 1 ? "y" : "ies"} detected</span><span className="muted">Select one to see its evidence</span></div>
+      {active ? (
+        <div className="evidence" role="region" aria-label={`Evidence for ${active.name}`}>
+          <b>{active.name} · {active.level}</b>
+          <ul>{active.evidence.map((e) => <li key={e.repo + e.signal}><button type="button" onClick={() => onRepo(e.repo)}>{e.repo}</button><span>{e.signal}</span></li>)}</ul>
+        </div>
+      ) : null}
+      <p className="fine tight">Detected in this month&rsquo;s active public repositories using their <em>current</em> languages and dependency files. A detected technology is not proof of mastery or of when you learned it.</p>
+    </div>
+  );
+}
+
+function Commits({ ch }: { ch: Chapter }) {
+  const list = ch.mo.keyCommits;
+  if (!ch.mo.commitDetail) return <p className="empty light">Dated commit details could not be retrieved for this report, so no commits are listed rather than guessing.</p>;
+  if (!list.length) return <p className="empty light">No attributable commit highlights were retrieved for this month. Commits can be missing when work happened in private or non-default branches.</p>;
+  return (
+    <div className="commits">
+      <ul>
+        {list.map((c) => (
+          <li key={c.oid}>
+            <a href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.message} in ${c.repo}, ${c.additions} additions, ${c.deletions} deletions. Opens on GitHub.`}>
+              <code>{c.oid.slice(0, 7)}</code>
+              <span className="cm"><b>{c.message || "(no message)"}</b><small>{c.repo} · {c.date}</small></span>
+              <span className="diff"><i className="add">+{fmt(c.additions)}</i><i className="del">−{fmt(c.deletions)}</i></span>
+              <Icon name="external" size={16} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="fine tight"><Icon name="commit" size={14} /> {fmt(ch.mo.commits)} commits this month · showing the {list.length} largest by lines changed among your recent commits in your 3 most active public repositories.</p>
+    </div>
+  );
+}
+
+function Changes({ ch }: { ch: Chapter }) {
+  const cur = ch.mo, prev = ch.prev;
+  const W = 320, H = 150, L = 34, B = 26, T = 14, R = 12;
+  const curW = cur.weeks, prevW = prev?.weeks;
+  const max = Math.max(1, ...curW, ...(prevW || []));
+  const x = (i: number) => L + (i * (W - L - R)) / 3;
+  const y = (v: number) => H - B - (v / max) * (H - B - T);
+  const line = (a: number[]) => a.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+  const labels = weekLabels() as string[];
+  const tile = (title: string, now: number | null, before: number | null | undefined) => {
+    const d = before === null || before === undefined || now === null ? null : before > 0 ? Math.round(((now - before) / before) * 100) : null;
+    return (
+      <div className="ctile" key={title}>
+        <small>{title}</small><b>{fmt(now)}</b>
+        {prev && before !== null && before !== undefined ? <span className="vs">vs {fmt(before)} ({SHORT[prev.month]})</span> : <span className="vs">No earlier month to compare</span>}
+        {d !== null ? <span className={`delta ${d >= 0 ? "up" : "down"}`}><Icon name={d >= 0 ? "up" : "down"} size={13} /> {d >= 0 ? "+" : ""}{d}%<span className="sr-only"> {d >= 0 ? "increase" : "decrease"}</span></span> : null}
+      </div>
+    );
+  };
+  return (
+    <div className="changes">
+      <div className="chart-card">
+        <div className="chart-head"><b>Your activity by week</b><span className="legend">{prev && <span><i className="lg prev" />{SHORT[prev.month]}</span>}<span><i className="lg cur" />{SHORT[cur.month]}</span></span></div>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Weekly contributions in ${ch.name}: ${curW.join(", ")}${prevW ? `. Previous month: ${prevW.join(", ")}` : ""}`}>
+          {[0, 0.5, 1].map((t) => <g key={t}><line x1={L} x2={W - R} y1={y(max * t)} y2={y(max * t)} className="grid" /><text x={L - 6} y={y(max * t) + 4} className="ax" textAnchor="end">{Math.round(max * t)}</text></g>)}
+          {labels.map((l, i) => <text key={l} x={x(i)} y={H - 6} className="ax" textAnchor="middle">Wk {i + 1}</text>)}
+          <path d={`${line(curW)} L${x(3)} ${y(0)} L${x(0)} ${y(0)} Z`} className="area" />
+          {prevW && <path d={line(prevW)} className="ln prev" />}
+          <path d={line(curW)} className="ln cur" />
+          {curW.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={4} className="pt cur" />)}
+          {prevW && prevW.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={3.2} className="pt prev" />)}
+        </svg>
+        <p className="fine tight">Weeks are day 1–7, 8–14, 15–21 and 22 to month end, from your GitHub contribution calendar.</p>
+      </div>
+      <div className="ctiles">
+        {tile("Contributions", cur.total, prev?.total)}
+        {tile("Active days", cur.activeDays, prev?.activeDays)}
+        {tile("Pull requests", cur.pullRequests, prev?.pullRequests)}
+        {tile("Reviews", cur.reviews, prev?.reviews)}
+      </div>
+      {!prev && <p className="fine tight">{ch.index === 0 ? "January is the first month of the report, so there is nothing earlier to compare with." : "The previous month is not available for comparison."}</p>}
+    </div>
+  );
+}

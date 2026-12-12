@@ -2,12 +2,22 @@ import { randomBytes } from 'node:crypto';
 import { getDatabase } from '@netlify/database';
 import { getReport } from '../../lib/github.js';
 import { enrich } from '../../lib/intelligence.js';
-import { session, json } from '../../lib/session.js';
+import { session } from '../../lib/session.js';
+import { json, sameOrigin } from '../../lib/http.js';
+import { redact } from '../../lib/redact.js';
 
-export const config = { path: '/api/report', method: 'POST', rateLimit: { windowLimit: 6, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
+// Netlify enforces this limit at the platform edge, rather than relying on
+// process-local memory inside a serverless function instance.
+export const config = {
+  path: '/api/report',
+  method: 'POST',
+  rateLimit: { windowLimit: 6, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};
 
-export default async req => {
-  if (req.headers.get('origin') !== new URL(req.url).origin) return json({ error: 'Invalid origin' }, 403);
+const validLogin = value => /^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i.test(value);
+
+export default async function handler(req) {
+  if (!sameOrigin(req)) return json({ error: 'Invalid origin' }, 403);
   const length = Number(req.headers.get('content-length') || 0);
   if (length > 8192) return json({ error: 'Request is too large.' }, 413);
 
@@ -15,38 +25,85 @@ export default async req => {
   try { body = await req.json(); }
   catch { return json({ error: 'Request body must be valid JSON.' }, 400); }
 
-  if (body.consent !== true) return json({ error: 'Consent to AI analysis of your contribution summary and public repository metadata is required.' }, 400);
+  if (body.consent !== true) {
+    return json({ error: 'Consent to AI analysis of your contribution summary and public repository metadata is required.' }, 400);
+  }
+
   const signedIn = session(req);
   const login = String(body.login || signedIn?.login || '').trim();
-  if (!/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i.test(login)) return json({ error: 'Enter a valid GitHub username.' }, 400);
+  if (!validLogin(login)) return json({ error: 'Enter a valid GitHub username.' }, 400);
 
-  const token = signedIn?.token || process.env.GITHUB_TOKEN;
-  if (!token) return json({ error: 'Connect GitHub first, or try the sample report.' }, 401);
+  const own = Boolean(signedIn && signedIn.login.toLowerCase() === login.toLowerCase());
   const publish = body.publish === true;
-  if (publish && (!signedIn || signedIn.login.toLowerCase() !== login.toLowerCase())) {
-    return json({ error: 'Connect your own GitHub account to publish.' }, 403);
+  if (publish && !own) return json({ error: 'Connect your own GitHub account to publish.' }, 403);
+
+  const token = (own ? signedIn.token : undefined) || process.env.GITHUB_TOKEN;
+  if (!token) {
+    return json({ error: 'Public profile lookup needs a server-side read-only GITHUB_TOKEN, which is not configured. Connect GitHub instead, or try the demo.' }, 401);
   }
 
-  try {
-    const report = await getReport(login, token);
-    try { report.ai = await enrich(report); }
-    catch { report.aiError = 'AI analysis is temporarily unavailable. Your factual statistics and repository evidence are still available.'; }
+  const requested = body.visibility || {};
+  const visibility = {
+    projects: requested.projects !== false,
+    commits: requested.commits !== false,
+    skills: requested.skills !== false,
+  };
 
-    if (publish) {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      let closed = false;
+      const send = value => {
+        if (closed) return;
+        try { controller.enqueue(encoder.encode(`${JSON.stringify(value)}\n`)); }
+        catch { closed = true; }
+      };
+
       try {
-        const database = getDatabase();
-        const id = randomBytes(18).toString('hex');
-        const rows = await database.sql`INSERT INTO wrapped_reports(id, owner_login, report) VALUES(${id}, ${signedIn.login.toLowerCase()}, ${JSON.stringify(report)}::jsonb) ON CONFLICT(owner_login) DO UPDATE SET report = EXCLUDED.report, updated_at = NOW() RETURNING id`;
-        report.shareId = rows[0].id;
-      } catch {
-        report.publishError = 'Your report was generated, but the database could not publish it. Check that Netlify Database is provisioned and its migration has run.';
-      }
-    }
+        const report = await getReport(login, token, (stage, payload) => send({ type: 'stage', stage, ...payload }));
+        try {
+          report.ai = await enrich(report);
+        } catch {
+          report.aiError = 'AI analysis is temporarily unavailable. Your factual statistics, monthly chapters and repository evidence are still available.';
+        }
+        report.connected = own;
 
-    return json(report);
-  } catch (error) {
-    const message = error.message || '';
-    if (message.startsWith('GitHub')) return json({ error: message }, 502);
-    return json({ error: 'Could not create your report. Please retry.' }, 502);
-  }
-};
+        if (publish && signedIn) {
+          try {
+            const id = randomBytes(18).toString('hex');
+            const publicReport = redact(report, visibility);
+            const rows = await getDatabase().sql`
+              INSERT INTO wrapped_reports (id, owner_login, report)
+              VALUES (${id}, ${signedIn.login.toLowerCase()}, ${JSON.stringify(publicReport)}::jsonb)
+              ON CONFLICT (owner_login)
+              DO UPDATE SET report = EXCLUDED.report, updated_at = NOW()
+              RETURNING id
+            `;
+            report.shareId = rows[0].id;
+            report.visibility = visibility;
+          } catch {
+            report.publishError = 'Your report was generated, but Netlify Database could not publish it. Check that the database is provisioned and its migration has run.';
+          }
+        }
+
+        send({ type: 'report', report });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '';
+        send({ type: 'error', message: message.startsWith('GitHub') ? message : 'Could not create your report. Please retry.' });
+      } finally {
+        if (!closed) {
+          try { controller.close(); } catch { /* client may have disconnected */ }
+        }
+      }
+    },
+    cancel() { /* GitHub requests are individually time-bounded. */ },
+  });
+
+  return new Response(stream, {
+    headers: {
+      'Content-Type': 'application/x-ndjson; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Accel-Buffering': 'no',
+    },
+  });
+}

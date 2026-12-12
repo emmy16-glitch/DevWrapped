@@ -13,7 +13,7 @@ The uploaded reference set is anchored by:
 
 https://github.com/emmy16-glitch/DevWrapped/commit/b269f223c3f14715a380f419f48bc0028c253b6d
 
-Open and inspect the actual PNG files. Do not rely on filenames or descriptions alone. If image previews fail, retrieve the raw images from GitHub. The design index lists a repository-detail modal reference named `08-repository-details-pooltrace-modal.png`; verify whether it exists on the current branch. If it does not, implement the modal from the written specification and report the missing asset honestly.
+Open and inspect the actual PNG files. Do not rely on filenames or descriptions alone. If image previews fail, retrieve the raw images from GitHub. The repository currently tracks reference images 01–07, 09 and 10. The separately supplied repository-modal reference was inspected during migration; its interaction and visual language are implemented in `RepoModal.tsx`. Do not claim that image 08 is tracked in the repository.
 
 ## Required working behaviour
 
@@ -33,3 +33,8 @@ Open and inspect the actual PNG files. Do not rely on filenames or descriptions 
 Commit the implementation with clear messages. In the final report, state what changed, what was tested, actual test results, any remaining blockers and the relevant commit(s).
 
 **Do not begin implementation until you have read the master brief and inspected every available design-reference image.**
+
+
+## Platform architecture
+
+The production target is Next.js App Router on Netlify, with API endpoints implemented as Netlify Functions and persistence through `@netlify/database`. Keep database schema changes as committed SQL migrations under `netlify/database/migrations/`. Do not introduce an external `DATABASE_URL` or run `drizzle-kit push` against Netlify Database.
