@@ -554,3 +554,7 @@ a { color: inherit; }
 .all-projects summary svg { flex: 0 0 auto; transition: transform .2s ease; }
 .all-projects[open] summary svg { transform: rotate(180deg); }
 .all-repo-rows { margin-top: 8px; }
+
+.ch-nav { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+.ch-nav .sign-l { grid-column: 1; }
+.ch-nav .continue { grid-column: 2; order: 0; width: 100%; }
