@@ -40,7 +40,7 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
   const strip = mo.repoDetail && ready;
   const breakdownValues = [mo.commits, mo.pullRequests, mo.issues, mo.reviews, mo.repositoryContributions];
   const breakdownAvailable = strip && breakdownValues.every((value) => value !== null && value !== undefined);
-  const classified = breakdownValues.reduce((sum, value) => sum + (Number(value) || 0), 0);
+  const classified = breakdownValues.reduce<number>((sum, value) => sum + (Number(value) || 0), 0);
   const otherContributions = Math.max(0, mo.total - classified);
   const periodNote = month === 11 && report.asOf.startsWith("2026-12") ? ` · through ${prettyDate(report.asOf)}` : "";
   const projectsHidden = report.visibility?.projects === false;
