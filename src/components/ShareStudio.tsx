@@ -38,7 +38,7 @@ export function ShareStudio({ report, publicMode, isOwner, onBack, onPatch, onUn
   const [glow, setGlow] = useState(true);
   const [frame, setFrame] = useState(false);
   const [panel, setPanel] = useState<"identity" | "stats" | "style" | null>(null);
-  const [vis, setVis] = useState({ projects: report.visibility?.projects ?? true, commits: report.visibility?.commits ?? false, skills: report.visibility?.skills ?? true });
+  const [vis, setVis] = useState({ projects: report.visibility?.projects ?? true, commits: false, skills: report.visibility?.skills ?? true });
   const [avatarImg, setAvatarImg] = useState<HTMLImageElement | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
