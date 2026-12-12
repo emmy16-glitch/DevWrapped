@@ -219,13 +219,13 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
     const badgeW = land ? 138 : 164;
     const badgeH = land ? 28 : 34;
     c.fillStyle = p.accent; rr(c, px + pw - badgeW - 18, py + 14, badgeW, badgeH, badgeH / 2); c.fill();
-    c.fillStyle = "#fff"; c.textAlign = "center"; font(c, land ? 13 : 16, 800);
+    c.fillStyle = "#24144d"; c.textAlign = "center"; font(c, land ? 13 : 16, 800);
     c.fillText("FICTIONAL DEMO", px + pw - badgeW / 2 - 18, py + badgeH + 8);
   }
 
   const ix = px + (land ? 28 : 36);
   const iw = pw - (land ? 56 : 72);
-  let y = py + (land ? 44 : story ? 60 : 46);
+  let y = py + (land ? 44 : story ? 60 : 46) + (r.sample && !land ? 20 : 0);
   const titleSize = land ? 22 : story ? 30 : 24;
   const valueSize = land ? 34 : story ? 62 : 46;
   const heading = (label: string) => {
