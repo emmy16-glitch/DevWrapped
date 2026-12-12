@@ -77,7 +77,7 @@ export default function DevWrapped({ initialReport, publicMode = false, loadErro
       if (s === "analysis") s = "welcome";
       setScreen(s);
       if (typeof st?.month === "number") setMonth(st.month);
-      else if (publicMode) setMonth(initialMonth(initialReport || ({} as Report)));
+      else if (publicMode && initialReport) setMonth(initialMonth(initialReport));
       setRepoName(null); setStory(false);
     };
     window.addEventListener("popstate", pop);
