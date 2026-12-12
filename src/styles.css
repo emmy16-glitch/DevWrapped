@@ -516,8 +516,9 @@ a { color: inherit; }
 .preview-frame { max-width: calc(100% - 20px); }
 .preview-frame canvas { max-height: 68dvh; object-fit: contain; }
 .share-link-hint { grid-column: 1 / -1; margin: 0; padding: 12px 14px; text-align: center; border-radius: 16px; background: rgba(255,255,255,.12); }
-.reveal-stage { align-items: center; text-align: center; }
-.reveal-stage .gift, .reveal-stage .reveal-card { margin-inline: auto; }
+.reveal-stage { align-items: center; justify-content: center; gap: 14px; height: auto; min-height: 100dvh; text-align: center; padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
+.reveal-stage .gift { align-self: center; margin: 0 auto; transform: translateX(0); }
+.reveal-stage .reveal-card { align-self: center; margin: 0 auto; }
 
 @media (max-width: 560px) {
   .stage { padding-inline: 14px; }
