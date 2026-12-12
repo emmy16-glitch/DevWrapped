@@ -14,15 +14,25 @@ const STAGE_DONE: Record<string, number> = { connect: 1, discover: 2, activity: 
 const blankAnalysis = (login: string, mode: AnalysisState["mode"]): AnalysisState => ({ login, mode, user: null, repos: [], total: 0, done: 0, error: null, finished: false });
 
 function defaultMonth(r: Report) {
-  let best = 0;
-  r.monthly.forEach((m, i) => { if (m.available && m.total > 0) best = i; });
-  return best;
+  const firstActive = r.monthly.findIndex((m) => m.available && m.total > 0);
+  return firstActive >= 0 ? firstActive : 0;
+}
+
+function initialScreen(publicMode: boolean): Screen {
+  if (!publicMode) return "welcome";
+  const view = new URLSearchParams(window.location.search).get("view");
+  return view === "map" || view === "chapter" || view === "share" ? view : "overview";
+}
+
+function initialMonth(r: Report): number {
+  const value = Number(new URLSearchParams(window.location.search).get("month"));
+  return Number.isInteger(value) && value >= 1 && value <= 12 ? value - 1 : defaultMonth(r);
 }
 
 export default function DevWrapped({ initialReport, publicMode = false, loadError = null }: { initialReport?: Report; publicMode?: boolean; loadError?: string | null }) {
-  const [screen, setScreen] = useState<Screen>(publicMode ? "overview" : "welcome");
+  const [screen, setScreen] = useState<Screen>(() => initialScreen(publicMode));
   const [report, setReport] = useState<Report | null>(initialReport ?? null);
-  const [month, setMonth] = useState(initialReport ? defaultMonth(initialReport) : 0);
+  const [month, setMonth] = useState(initialReport ? initialMonth(initialReport) : 0);
   const [me, setMe] = useState<Me | null>(null);
   const [notice, setNotice] = useState<string | null>(loadError);
   const [analysis, setAnalysis] = useState<AnalysisState | null>(null);
@@ -35,17 +45,26 @@ export default function DevWrapped({ initialReport, publicMode = false, loadErro
   const mounted = useRef(false);
 
   const navigate = useCallback((s: Screen, m?: number) => {
+    const activeMonth = m ?? month;
     setScreen(s);
     if (m !== undefined) setMonth(m);
-    window.history.pushState({ dw: true, screen: s, month: m }, "");
+    const state = { dw: true, screen: s, month: activeMonth };
+    if (report?.shareId) {
+      const params = new URLSearchParams();
+      params.set("view", s);
+      if (s === "map" || s === "chapter" || s === "share") params.set("month", String(activeMonth + 1));
+      window.history.pushState(state, "", `/wrapped/${report.shareId}?${params.toString()}`);
+    } else {
+      window.history.pushState(state, "");
+    }
     if (s !== "map") window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
+  }, [month, report?.shareId]);
 
   // Session + OAuth return handling + browser history.
   useEffect(() => {
     if (mounted.current) return;
     mounted.current = true;
-    window.history.replaceState({ dw: true, screen: publicMode ? "overview" : "welcome" }, "");
+    window.history.replaceState({ dw: true, screen, month }, "", window.location.href);
     fetch("/api/auth/me", { cache: "no-store" }).then((r) => r.json()).then((d) => setMe(d.login ? { login: d.login, avatar: d.avatar } : null)).catch(() => setMe(null));
     const q = new URLSearchParams(location.search);
     const err = q.get("error");
@@ -54,15 +73,16 @@ export default function DevWrapped({ initialReport, publicMode = false, loadErro
     if (err || q.get("connected")) window.history.replaceState(window.history.state, "", location.pathname);
     const pop = (e: PopStateEvent) => {
       const st = e.state as { dw?: boolean; screen?: Screen; month?: number } | null;
-      let s: Screen = st?.dw && st.screen ? st.screen : publicMode ? "overview" : "welcome";
+      let s: Screen = st?.dw && st.screen ? st.screen : initialScreen(publicMode);
       if (s === "analysis") s = "welcome";
       setScreen(s);
       if (typeof st?.month === "number") setMonth(st.month);
+      else if (publicMode) setMonth(initialMonth(initialReport || ({} as Report)));
       setRepoName(null); setStory(false);
     };
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
-  }, [publicMode]);
+  }, [publicMode, screen, month, initialReport]);
 
   useEffect(() => () => { abort.current?.abort(); timers.current.forEach(clearTimeout); }, []);
 
@@ -100,15 +120,13 @@ export default function DevWrapped({ initialReport, publicMode = false, loadErro
     clearRun();
     lastReq.current = null;
     const r = sample() as unknown as Report;
-    setAnalysis(blankAnalysis("demo-builder", "demo"));
-    navigate("analysis");
-    const plan: [number, (a: AnalysisState) => AnalysisState][] = [
-      [350, (a) => ({ ...a, done: 1, user: r.user })],
-      [800, (a) => ({ ...a, done: 2, total: r.repos.length, repos: r.repos.map((x) => ({ name: x.name, description: x.description, language: x.language, stars: x.stars, visibility: "public" })) })],
-      [1300, (a) => ({ ...a, done: 3 })], [1700, (a) => ({ ...a, done: 4 })], [2100, (a) => ({ ...a, done: 5 })],
-    ];
-    plan.forEach(([t, fn]) => timers.current.push(setTimeout(() => setAnalysis((a) => (a ? fn(a) : a)), t)));
-    timers.current.push(setTimeout(() => finishRun(r), 2500));
+    const firstMonth = defaultMonth(r);
+    setReport(r);
+    setMonth(firstMonth);
+    setAnalysis(null);
+    setNotice(null);
+    setScreen("reveal");
+    window.history.replaceState({ dw: true, screen: "reveal", month: firstMonth }, "");
   };
 
   const retry = () => { if (lastReq.current) void run(lastReq.current.body, lastReq.current.mode, lastReq.current.login); else runDemo(); };
