@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MONTHS, SHORT, chapter, monthState, weekLabels } from "../../lib/chapters.js";
 import type { Chapter, MonthRepo, Report } from "./types";
-import { Cloud, Icon, IconButton, Logo, Mascot, Section, compact, fmt } from "./ui";
+import { Cloud, Icon, IconButton, Logo, Mascot, Section, compact, fmt, prettyDate } from "./ui";
 
 const LANG_COLORS: Record<string, string> = { TypeScript: "#3178c6", JavaScript: "#f1c40f", Python: "#3fa34d", Rust: "#b7410e", Go: "#00add8", Java: "#e76f00", Ruby: "#cc342d", PHP: "#777bb3", Swift: "#f05138", Kotlin: "#a97bff", HTML: "#e34c26", CSS: "#7b3fe4" };
 
@@ -13,7 +13,6 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
   const ch = chapter(report, month) as unknown as Chapter;
   const [open, setOpen] = useState({ projects: true, skills: false, commits: false, changes: false });
   const toggle = (k: keyof typeof open) => setOpen((o) => ({ ...o, [k]: !o[k] }));
-  const states = MONTHS.map((_: string, m: number) => monthState(report, m) as string);
   const mo = ch.mo;
   const ready = ch.state === "active";
 
@@ -34,6 +33,11 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
 
   const cont = () => (month < 11 ? onMonth(month + 1) : onFinish());
   const strip = mo.repoDetail && ready;
+  const breakdownValues = [mo.commits, mo.pullRequests, mo.issues, mo.reviews, mo.repositoryContributions];
+  const breakdownAvailable = strip && breakdownValues.every((value) => value !== null && value !== undefined);
+  const classified = breakdownValues.reduce((sum, value) => sum + (Number(value) || 0), 0);
+  const otherContributions = Math.max(0, mo.total - classified);
+  const periodNote = month === 11 && report.asOf.startsWith("2026-12") ? ` · through ${prettyDate(report.asOf)}` : "";
   const projectsHidden = report.visibility?.projects === false;
   const skillsHidden = report.visibility?.skills === false;
   const commitsHidden = report.visibility?.commits === false;
@@ -49,22 +53,9 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
           <IconButton icon="share" label="Open share studio" onClick={onShare} tone="pink" />
         </div>
 
-        <nav className="journey-strip" aria-label="Your dev journey: choose a month">
-          <span className="js-title">Your Dev Journey</span>
-          <ol>
-            {states.map((s: string, m: number) => (
-              <li key={m}>
-                <button type="button" className={`${s} ${m === month ? "cur" : ""}`} aria-current={m === month ? "step" : undefined} aria-label={`${MONTHS[m]} 2026${s === "future" ? " (not reached yet)" : s === "empty" ? " (no recorded activity)" : ""}`} onClick={() => onMonth(m)}>
-                  {m === month ? <Icon name="book" size={14} /> : s === "active" ? <Icon name="check" size={12} /> : null}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
-
         <header className="ch-hero">
           <div className="ch-mascot" aria-hidden="true"><Mascot size={128} laptop /></div>
-          <span className="chapter-tag"><Icon name="book" size={18} /> Chapter {ch.number}</span>
+          <span className="chapter-tag"><Icon name="book" size={18} /> Chapter {ch.number}{periodNote}</span>
           <h1 className="ch-title">{ch.name} <em>2026</em></h1>
           <p className="ch-ribbon"><Icon name="bolt" size={16} /> {ch.title}</p>
           <p className="ch-narrative">{ch.narrative}</p>
@@ -72,6 +63,8 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
 
         {ch.state === "future" ? (
           <div className="glass notice-card"><Icon name="hourglass" size={30} /><p>{ch.insight}</p></div>
+        ) : ch.state === "empty" ? (
+          <div className="glass notice-card quiet-month"><Icon name="calendar" size={30} /><p>This is a quiet month on GitHub. Work outside GitHub or in private repositories may not appear in this public activity view.</p></div>
         ) : (
           <>
             <div className="bubbles" role="list" aria-label={`${ch.name} statistics`}>
@@ -81,7 +74,17 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
               <div className="bubble b-green" role="listitem"><Icon name="laptop" size={24} /><b className="stack">{skillsHidden ? "Hidden" : ch.stack || "—"}</b><small>{skillsHidden ? "Technology signals hidden" : ch.stack ? (projectsHidden ? "Top signals" : "Top languages") : "No language data"}</small></div>
               <div className="bubble b-pink insight" role="listitem"><span className="insight-tag"><Icon name="sparkle" size={14} fill /> Key Insight</span><p>{ch.insight}</p></div>
             </div>
-            {strip && <p className="mini-stats" aria-label="Pull requests, issues and reviews this month"><span><b>{fmt(mo.pullRequests)}</b> pull requests</span><span><b>{fmt(mo.issues)}</b> issues</span><span><b>{fmt(mo.reviews)}</b> reviews</span></p>}
+            {breakdownAvailable ? (
+              <p className="mini-stats breakdown" aria-label="Contribution breakdown for this month">
+                <span><b>{fmt(mo.commits)}</b> {mo.commits === 1 ? "commit" : "commits"}</span>
+                <span><b>{fmt(mo.pullRequests)}</b> {mo.pullRequests === 1 ? "pull request" : "pull requests"}</span>
+                <span><b>{fmt(mo.issues)}</b> {mo.issues === 1 ? "issue" : "issues"}</span>
+                <span><b>{fmt(mo.reviews)}</b> {mo.reviews === 1 ? "review" : "reviews"}</span>
+                {(mo.repositoryContributions ?? 0) > 0 && <span><b>{fmt(mo.repositoryContributions)}</b> repository contributions</span>}
+                {otherContributions > 0 && <span><b>{fmt(otherContributions)}</b> other contributions</span>}
+                {classified > mo.total && <span className="fine tight">GitHub's type totals can differ from the contribution-calendar total.</span>}
+              </p>
+            ) : strip ? <p className="fine tight">GitHub did not return a complete contribution-type breakdown for this month; the total above comes from the contribution calendar.</p> : null}
           </>
         )}
 
@@ -102,18 +105,12 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
           </div>
         )}
 
-        {ch.state === "empty" && <div className="glass notice-card"><Icon name="book" size={30} /><p>{ch.insight}</p></div>}
-
         <footer className="ch-nav">
           <button type="button" className="sign sign-l" onClick={() => (month > 0 ? onMonth(month - 1) : onMap())}><Icon name="left" size={18} /> {month > 0 ? `${MONTHS[month - 1]} 2026` : "Journey map"}</button>
           <button type="button" className="btn btn-pink btn-xl continue" onClick={cont}>{month < 11 ? "Continue Journey" : "Finish & share"} <Icon name="arrow" size={24} /></button>
           <button type="button" className="sign sign-r" onClick={() => (month < 11 ? onMonth(month + 1) : onFinish())}>{month < 11 ? `${MONTHS[month + 1]} 2026` : "Share"} <Icon name="right" size={18} /></button>
         </footer>
-        <div className="ch-progress">
-          <button type="button" className="link-btn light" onClick={onMap}><Icon name="map" size={16} /> Return to journey map</button>
-          <ol aria-label={`Chapter ${ch.number} of 12`}>{MONTHS.map((_: string, m: number) => <li key={m}><button type="button" className={m === month ? "cur" : m < month ? "past" : ""} aria-label={`Go to ${MONTHS[m]}`} aria-current={m === month ? "step" : undefined} onClick={() => onMonth(m)} /></li>)}</ol>
-          <small>Chapter {ch.number} of 12 · use ← → keys to travel</small>
-        </div>
+        <p className="chapter-counter">Chapter {ch.number} of 12{periodNote}</p>
       </div>
     </div>
   );
@@ -203,7 +200,7 @@ function Commits({ ch, hidden = false }: { ch: Chapter; hidden?: boolean }) {
           <li key={c.oid}>
             <a href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.message} in ${c.repo}, ${c.additions} additions, ${c.deletions} deletions. Opens on GitHub.`}>
               <code>{c.oid.slice(0, 7)}</code>
-              <span className="cm"><b>{c.message || "(no message)"}</b><small>{c.repo} · {c.date}</small></span>
+              <span className="cm"><b>{c.message || "(no message)"}</b><small>{c.repo} · {prettyDate(c.date)}</small></span>
               <span className="diff"><i className="add">+{fmt(c.additions)}</i><i className="del">−{fmt(c.deletions)}</i></span>
               <Icon name="external" size={16} />
             </a>
