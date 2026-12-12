@@ -43,7 +43,6 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
   const classified = breakdownValues.reduce((sum, value) => sum + (Number(value) || 0), 0);
   const otherContributions = Math.max(0, mo.total - classified);
   const periodNote = month === 11 && report.asOf.startsWith("2026-12") ? ` · through ${prettyDate(report.asOf)}` : "";
-  const chapterLabel = inQuietStart ? `Quiet start · Jan–${SHORT[quietStartEnd]}` : `Chapter ${ch.number} of 12`;
   const projectsHidden = report.visibility?.projects === false;
   const skillsHidden = report.visibility?.skills === false;
   const commitsHidden = report.visibility?.commits === false;
@@ -116,7 +115,6 @@ export function ChapterView({ report, month, paused, onMonth, onMap, onShare, on
           <button type="button" className="btn btn-pink btn-xl continue" onClick={cont}>{month < 11 ? "Continue Journey" : "Finish & share"} <Icon name="arrow" size={24} /></button>
           <button type="button" className="sign sign-r" onClick={() => (month < 11 ? onMonth(nextMonth) : onFinish())}>{month < 11 ? `${MONTHS[nextMonth]} 2026` : "Share"} <Icon name="right" size={18} /></button>
         </footer>
-        <p className="chapter-counter">{chapterLabel}{periodNote}</p>
       </div>
     </div>
   );
