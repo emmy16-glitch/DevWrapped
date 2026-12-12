@@ -1,11 +1,5 @@
-# One-time migration upload
+# Migration bundle
 
-Upload the supplied `devwrapped-netlify-migration.tar.xz` file into this folder on branch `migration/netlify-nextjs-ui`.
+The one-time workflow in `.github/workflows/apply-netlify-migration.yml` listens for files added under `migration/payload/`. It concatenates the base64 parts, verifies the SHA-256 of the original archive, extracts the Netlify/Next.js migration, runs the full test/typecheck/lint/build suite, and commits the resulting application to this branch.
 
-Expected SHA-256:
-
-`8a94b5ad941d67c2992c3ffc0f1b1f89abdb78b137699b15ec1d870151c9a865`
-
-After the archive is committed, the branch's one-time GitHub Actions workflow will verify it, extract the migrated Next.js + Netlify project, run tests/typecheck/lint/production build, and commit the resulting source files to this branch. The workflow removes the temporary archive and then removes itself.
-
-Do not upload this archive to `main`; use the migration branch only.
+This directory is temporary and is removed by the workflow after a successful migration. The migration branch is isolated from `main`; do not merge it until the deploy preview and checks have been reviewed.
