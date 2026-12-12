@@ -12,7 +12,7 @@ export type KeyCommit = { repo: string; oid: string; message: string; date: stri
 export type Monthly = {
   month: number; available: boolean; total: number; activeDays: number; weeks: number[];
   busiest: { date: string; count: number } | null;
-  commits: number | null; pullRequests: number | null; issues: number | null; reviews: number | null;
+  commits: number | null; pullRequests: number | null; issues: number | null; reviews: number | null; repositoryContributions?: number | null;
   repos: MonthRepo[]; keyCommits: KeyCommit[]; repoDetail: boolean; commitDetail: boolean; skills?: Skill[];
 };
 export type Skill = { name: string; level: string; projects: number; evidence: { repo: string; url: string; signal: string }[] };
@@ -20,7 +20,7 @@ export type Report = {
   year: number; asOf: string; sample?: boolean; connected?: boolean;
   user: { login: string; name: string; avatar: string | null; url?: string; bio?: string };
   stats: { total: number; months: number[]; longest: number; active: number; best: { date: string; contributionCount: number } | null };
-  counts: { commits: number; pullRequests: number; issues: number; reviews: number };
+  counts: { commits: number; pullRequests: number; issues: number; reviews: number; repositoryContributions?: number };
   repos: Repo[]; skills: Skill[]; languages: [string, number][]; categories: [string, number][];
   monthly: Monthly[]; coverage: string;
   ai: null | { archetype: string; story: string; projects: { name: string; category: string; summary: string }[]; chapters: { title: string; text: string }[]; roadmap: string[] };
