@@ -59,7 +59,7 @@ export function Welcome({ me, error, onConnectedStart, onPublicStart, onDemo, on
           ) : (
             <a className="btn btn-pink btn-xl" href="/api/auth/login"><GitHubMark size={28} /> Connect GitHub</a>
           )}
-          {me?.login && <button type="button" className="link-btn" onClick={onLogout}>Not you? Disconnect</button>}
+          {me?.login && <button type="button" className="link-btn" onClick={onLogout}>Log out of GitHub</button>}
 
           <div className="or-line" role="separator"><span>or explore a public profile</span></div>
 
