@@ -36,6 +36,10 @@ The ZIP's React/Next.js UI is retained as the actual application frontend. It is
 
 Netlify supports the Next.js App Router, route handlers and response streaming through its automatically managed OpenNext adapter. The report progress stream is handled by a Netlify Function so Netlify's platform rate limit remains in place. Netlify Database is used directly for report publishing, shared-report retrieval and owner-only unpublishing.
 
+## GitHub OAuth setup
+
+Follow [the Netlify GitHub OAuth setup guide](docs/NETLIFY_GITHUB_OAUTH_SETUP.md) to register the GitHub OAuth App, configure the Netlify environment variables, redeploy, and verify account sync.
+
 ## Local setup
 
 Requirements: Node.js 22+.
