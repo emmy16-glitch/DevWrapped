@@ -103,7 +103,6 @@ export type AnalysisState = {
   login: string; mode: "oauth" | "public" | "demo"; user: Report["user"] | null;
   repos: DiscoveredRepo[]; total: number; done: number; error: string | null; finished: boolean;
 };
-export const STAGES = ["Connecting to GitHub", "Discovering accessible repositories", "Analysing contribution activity", "Identifying technology signals", "Organising the monthly journey", "Preparing the Wrapped"];
 const LANG_COLORS: Record<string, string> = { TypeScript: "#3178c6", JavaScript: "#f1c40f", Python: "#3fa34d", Rust: "#b7410e", Go: "#00add8", Java: "#e76f00", "C++": "#f34b7d", C: "#888", "C#": "#178600", Ruby: "#cc342d", PHP: "#777bb3", Swift: "#f05138", Kotlin: "#a97bff", HTML: "#e34c26", CSS: "#7b3fe4", Shell: "#4eaa25", Dart: "#00b4ab" };
 const ICON_TONES = ["purple", "orange", "blue", "pink", "teal"];
 
@@ -135,11 +134,11 @@ export function Analysis({ state, onRetry, onBack }: { state: AnalysisState; onR
           </div>
         )}
         <p className="eyebrow-line"><span>Your GitHub year in review</span></p>
-        <div className="hero-avatar"><Avatar src={user?.avatar} size={112} label={user ? `${user.login}'s avatar` : ""} />{(user || state.mode === "demo") && <span className="badge-check"><Icon name="check" size={18} /></span>}</div>
+        <div className="hero-avatar"><Avatar src={user?.avatar} size={112} label={user ? `${user.login}'s avatar` : ""} />{state.mode === "oauth" && user && <span className="badge-check"><Icon name="check" size={18} /></span>}</div>
         <div className="glass identity-card">
           {state.mode === "oauth" ? <GitHubMark size={40} /> : <Icon name={state.mode === "demo" ? "sparkle" : "user"} size={34} />}
           <div><b>{identity}</b><small>@{user?.login || state.login}</small></div>
-          <span className="status-dot" aria-hidden="true"><Icon name={user ? "check" : "hourglass"} size={18} /></span>
+          <span className="status-dot" aria-hidden="true"><Icon name={state.mode === "oauth" && user ? "check" : state.mode === "demo" ? "sparkle" : user ? "user" : "hourglass"} size={18} /></span>
         </div>
 
         <section className="glass repos-card" aria-labelledby="rd">
@@ -165,7 +164,7 @@ export function Analysis({ state, onRetry, onBack }: { state: AnalysisState; onR
         </section>
 
         <section className="progress-panel" aria-live="polite">
-          <div className="pp-top"><span className="spinner" aria-hidden="true" /><b>{statusLine}</b><span className="count-pill dark">{Math.min(done, 6)} / 6 steps</span></div>
+          <div className="pp-top">{!error && !state.finished ? <span className="spinner" aria-hidden="true" /> : <Icon name={error ? "close" : "check"} size={20} />}<b>{statusLine}</b><span className="count-pill dark">{Math.min(done, 6)} / 6 steps</span></div>
           <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={6} aria-valuenow={Math.min(done, 6)} aria-label="Analysis steps completed"><i style={{ width: `${(Math.min(done, 6) / 6) * 100}%` }} className={!error && done < 6 ? "pulse" : ""} /></div>
           <ul className="pp-steps">
             {stepLabels.map((label, index) => {
@@ -201,7 +200,7 @@ export function Reveal({ report, onBegin, onSkip }: { report: Report; onBegin: (
         <div className="gift" aria-hidden="true"><span>&lt;/&gt;</span></div>
         <div className="glass reveal-card">
           <div className="reveal-avatar"><Avatar src={report.user.avatar} size={96} label={`${report.user.login}'s avatar`} /></div>
-          <span className="pill-status"><GitHubMark size={20} /> {mode}<Icon name="check" size={16} /></span>
+          <span className="pill-status">{report.connected ? <GitHubMark size={20} /> : <Icon name={report.sample ? "sparkle" : "user"} size={20} />} {mode}<Icon name="check" size={16} /></span>
           <h1>Your <em>2026</em><br />Journey is Ready</h1>
           <p className="reveal-sub">{report.user.name || report.user.login} · @{report.user.login}</p>
           <button type="button" className="btn btn-pink btn-xl" onClick={onBegin} autoFocus>Begin Journey <Icon name="arrow" size={24} /></button>
