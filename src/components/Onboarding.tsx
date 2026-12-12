@@ -113,7 +113,7 @@ export function Analysis({ state, onRetry, onBack }: { state: AnalysisState; onR
   const statusLine = error ? "Something went wrong" : state.finished ? "Your journey is ready" : `${current}…`;
   const identity = state.mode === "oauth" ? "Connected to GitHub" : state.mode === "demo" ? "Fictional demo" : "Public profile lookup";
   const stepLabels = [
-    state.mode === "public" ? "Public profile found" : state.mode === "demo" ? "Fictional demo loaded" : "GitHub account connected",
+    state.mode === "public" ? "Public profile lookup started" : state.mode === "demo" ? "Fictional demo selected" : "GitHub account connected",
     "Public repositories discovered",
     "Contribution calendar analyzed",
     "Monthly repository activity checked",
