@@ -1,0 +1,44 @@
+name: Apply DevWrapped implementation
+on:
+  push:
+    branches:
+      - feat/interactive-devwrapped-journey
+    paths:
+      - .automation/devwrapped-implementation.zip
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply implementation
+        run: |
+          mkdir -p /tmp/devwrapped-implementation
+          unzip -q .automation/devwrapped-implementation.zip -d /tmp/devwrapped-implementation
+          rsync -a /tmp/devwrapped-implementation/ ./
+          while IFS= read -r path; do
+            [ -z "$path" ] || rm -f "$path"
+          done < /tmp/devwrapped-implementation/DELETE_PATHS.txt
+          rm -f DELETE_PATHS.txt .automation/devwrapped-implementation.zip .github/workflows/apply-devwrapped.yml
+          rmdir .automation 2>/dev/null || true
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Verify tests, types and production build
+        run: npm run check
+      - name: Commit implementation
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No implementation changes to commit."
+            exit 0
+          fi
+          git commit -m "Implement interactive DevWrapped 2026 journey"
+          git push origin HEAD:"$GITHUB_REF_NAME"
