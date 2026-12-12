@@ -13,7 +13,7 @@ export const THEMES: { id: Theme; label: string }[] = [
 export const KINDS: { id: Kind; label: string }[] = [
   { id: "summary", label: "Wrapped summary" }, { id: "stats", label: "Developer statistics" }, { id: "skills", label: "Skills & technologies" }, { id: "projects", label: "Featured projects" }, { id: "timeline", label: "Timeline highlights" },
 ];
-export const STAT_LABELS: Record<StatKey, string> = { contributions: "Contributions", commits: "Commits", pullRequests: "Pull requests", issues: "Issues", reviews: "Reviews", repos: "Repositories", activeDays: "Active days", streak: "Longest streak", stars: "Current stars" };
+export const STAT_LABELS: Record<StatKey, string> = { contributions: "Contributions", commits: "Commits", pullRequests: "Pull requests", issues: "Issues", reviews: "Reviews", repos: "Repositories", activeDays: "Active days", streak: "Longest streak", stars: "Stars across all public repos" };
 
 type Palette = { sky: [string, string]; hills: [string, string]; panel: string; ink: string; sub: string; accent: string; tile: string; deco: "sun" | "moon" | "city" | "pines" | "sunset" };
 const PALETTES: Record<Theme, Palette> = {
