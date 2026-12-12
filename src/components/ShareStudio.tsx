@@ -38,7 +38,7 @@ export function ShareStudio({ report, publicMode, isOwner, onBack, onPatch, onUn
   const [glow, setGlow] = useState(true);
   const [frame, setFrame] = useState(false);
   const [panel, setPanel] = useState<"identity" | "stats" | "style" | null>(null);
-  const [vis, setVis] = useState({ projects: true, commits: true, skills: true });
+  const [vis, setVis] = useState({ projects: report.visibility?.projects ?? true, commits: report.visibility?.commits ?? false, skills: report.visibility?.skills ?? true });
   const [avatarImg, setAvatarImg] = useState<HTMLImageElement | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -51,12 +51,12 @@ export function ShareStudio({ report, publicMode, isOwner, onBack, onPatch, onUn
   useEffect(() => { let live = true; loadAvatar(report.user.avatar).then((i) => live && setAvatarImg(i)); return () => { live = false; }; }, [report.user.avatar]);
 
   const publicUrl = report.shareId && origin ? `${origin}/wrapped/${report.shareId}` : "";
-  const shareUrl = publicUrl || origin;
-  const canPublish = !publicMode && Boolean(report.connected) && !report.sample;
+  const shareUrl = publicUrl;
+  const canPublish = !publicMode && isOwner && report.connected === true && !report.sample;
 
   const draw = useCallback(() => {
     if (!canvas.current) return;
-    drawCard(canvas.current, report, { format, theme, kind, stats, showAvatar, showName, glow, frame, avatar: avatarImg, url: shareUrl || "devwrapped" });
+    drawCard(canvas.current, report, { format, theme, kind, stats, showAvatar, showName, glow, frame, avatar: avatarImg, url: publicUrl || "DevWrapped" });
   }, [report, format, theme, kind, stats, showAvatar, showName, glow, frame, avatarImg, shareUrl]);
   useEffect(() => { draw(); document.fonts?.ready.then(draw); }, [draw]);
 
@@ -98,9 +98,10 @@ export function ShareStudio({ report, publicMode, isOwner, onBack, onPatch, onUn
   };
 
   const publish = async () => {
+    if (!canPublish) { flash(false, "Only the signed-in owner of this GitHub profile can publish this report."); return; }
     setBusy(true); setMsg(null);
     try {
-      const next = await streamReport({ login: report.user.login, consent: report.aiConsent === true, publish: true, visibility: vis }, () => {});
+      const next = await streamReport({ login: report.user.login, consent: report.aiConsent === true, publish: true, visibility: { ...vis, commits: vis.projects && vis.commits } }, () => {});
       if (next.shareId) { onPatch({ shareId: next.shareId, visibility: vis, publishError: undefined }); flash(true, "Your Wrapped is now public. Anyone with the link can explore it; you can unpublish at any time."); }
       else flash(false, next.publishError || "Publishing did not complete. Please retry.");
     } catch (e) { flash(false, (e as Error).message || "Publishing failed. Please retry."); }
@@ -171,20 +172,20 @@ export function ShareStudio({ report, publicMode, isOwner, onBack, onPatch, onUn
               {publicUrl ? (
                 <>
                   <div className="url-row"><input readOnly value={publicUrl} aria-label="Public report link" onFocus={(e) => e.currentTarget.select()} /><button type="button" className="round-btn round-soft" aria-label="Copy public link" onClick={() => copy(publicUrl, "Link")}><Icon name="copy" size={20} /></button></div>
-                  {isOwner || (canPublish && report.shareId) ? <button type="button" className="btn btn-ghost btn-sm" onClick={unpublish} disabled={busy}>{busy ? "Working…" : "Unpublish this report"}</button> : null}
+                  {isOwner ? <><p className="fine tight">You can remove this link at any time. Unpublishing stops the link from working immediately.</p><button type="button" className="btn btn-ghost btn-sm" onClick={unpublish} disabled={busy}>{busy ? "Working…" : "Unpublish this report"}</button></> : null}
                 </>
               ) : canPublish ? (
                 <>
-                  <p className="fine tight">Publishing is opt-in. Choose what visitors can see, then publish. Anyone with the link can explore your Wrapped without signing in.</p>
+                  <p className="fine tight">Publishing is opt-in. Anyone with the link can explore this report without signing in. It has no automatic expiry: it stays public until you unpublish it.</p>
                   <div className="vis-row">
-                    <label className="check"><input type="checkbox" checked={vis.projects} onChange={(e) => setVis({ ...vis, projects: e.target.checked })} /> Projects</label>
-                    <label className="check"><input type="checkbox" checked={vis.commits} onChange={(e) => setVis({ ...vis, commits: e.target.checked })} disabled={!vis.projects} /> Commit messages</label>
+                    <label className="check"><input type="checkbox" checked={vis.projects} onChange={(e) => setVis((current) => ({ ...current, projects: e.target.checked, commits: e.target.checked ? current.commits : false }))} /> Projects</label>
+                    <label className="check"><input type="checkbox" checked={vis.commits} onChange={(e) => setVis({ ...vis, commits: e.target.checked })} disabled={!vis.projects} /> Commit messages (off by default)</label>
                     <label className="check"><input type="checkbox" checked={vis.skills} onChange={(e) => setVis({ ...vis, skills: e.target.checked })} /> Technology signals</label>
                   </div>
                   <button type="button" className="btn btn-purple" onClick={publish} disabled={busy}>{busy ? <><span className="spinner" aria-hidden="true" /> Publishing…</> : <><Icon name="globe" size={20} /> Publish public link</>}</button>
                 </>
               ) : (
-                <p className="fine tight">{report.sample ? "This is a fictional demo, so it cannot be published." : publicMode ? "You are viewing a shared report. Copy this page's link from your address bar, or make your own Wrapped." : "Publishing is only available for reports made after connecting your own GitHub account."} Social buttons below share the DevWrapped site link{publicMode ? "" : " until you publish"}.</p>
+                <p className="fine tight">{report.sample ? "This is a fictional demo, so it cannot be published." : publicMode ? "You are viewing a shared report. Share its public link from the address bar." : "Only the connected owner of this profile can publish. A public profile lookup remains view-only until its owner signs in."} Download the image or copy the caption while you decide whether to publish.</p>
               )}
               {report.publishError && <p className="alert" role="alert">{report.publishError}</p>}
             </section>
@@ -193,10 +194,10 @@ export function ShareStudio({ report, publicMode, isOwner, onBack, onPatch, onUn
 
         <div className="share-actions" role="group" aria-label="Export and share">
           <button type="button" className="btn btn-pink" onClick={download}><Icon name="download" size={20} /> Download PNG</button>
-          {links.map((l) => <a key={l.id} className={`btn ${l.cls}`} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<span className="sr-only"> (opens in a new tab)</span></a>)}
-          <button type="button" className="btn btn-purple" onClick={() => copy(shareUrl, "Link")}><Icon name="link" size={20} /> Copy Link</button>
+          {publicUrl ? links.map((l) => <a key={l.id} className={`btn ${l.cls}`} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<span className="sr-only"> (opens in a new tab)</span></a>) : <p className="fine share-link-hint">Publish to create a direct report link. You can still download the image and copy its caption now.</p>}
+          {publicUrl && <button type="button" className="btn btn-purple" onClick={() => copy(shareUrl, "Link")}><Icon name="link" size={20} /> Copy Link</button>}
           <button type="button" className="btn btn-glass" onClick={() => copy(`${caption} ${shareUrl}`, "Caption")}><Icon name="copy" size={20} /> Copy caption</button>
-          {canNative && <button type="button" className="btn btn-glass" onClick={nativeShare}><Icon name="share" size={20} /> Share via device</button>}
+          {canNative && publicUrl && <button type="button" className="btn btn-glass" onClick={nativeShare}><Icon name="share" size={20} /> Share via device</button>}
         </div>
         <p className="fine center">A downloaded image cannot contain a clickable link, so post it with the link and caption above.</p>
         <p className={`flash ${msg ? (msg.ok ? "ok" : "bad") : ""}`} role="status" aria-live="polite">{msg?.text}</p>
