@@ -18,7 +18,7 @@ export const STAT_LABELS: Record<StatKey, string> = { contributions: "Contributi
 type Palette = { sky: [string, string]; hills: [string, string]; panel: string; ink: string; sub: string; accent: string; tile: string; deco: "sun" | "moon" | "city" | "pines" | "sunset" };
 const PALETTES: Record<Theme, Palette> = {
   classic: { sky: ["#2a86f2", "#a8dcff"], hills: ["#3fbf4e", "#238a3b"], panel: "rgba(255,255,255,.88)", ink: "#2a1457", sub: "#6b52a8", accent: "#ff2f9c", tile: "rgba(237,230,255,.95)", deco: "sun" },
-  night: { sky: ["#0c0f3a", "#3b2a8c"], hills: ["#2c2f7a", "#171a4d"], panel: "rgba(20,18,64,.82)", ink: "#f4f0ff", sub: "#b9acff", accent: "#ffd34d", tile: "rgba(255,255,255,.1)", deco: "moon" },
+  night: { sky: ["#080b27", "#29215f"], hills: ["#343b86", "#202452"], panel: "rgba(10,12,42,.96)", ink: "#fbfaff", sub: "#e0d9ff", accent: "#ffd34d", tile: "rgba(255,255,255,.17)", deco: "moon" },
   cyber: { sky: ["#12002e", "#3a0a6b"], hills: ["#0a2a4a", "#061a33"], panel: "rgba(10,6,38,.82)", ink: "#e9fbff", sub: "#7ff0ff", accent: "#ff3df0", tile: "rgba(0,240,255,.1)", deco: "city" },
   forest: { sky: ["#bfe9c9", "#f2fbd6"], hills: ["#2e8b57", "#14532d"], panel: "rgba(250,255,244,.9)", ink: "#12361f", sub: "#3f7a53", accent: "#e8892b", tile: "rgba(214,240,205,.95)", deco: "pines" },
   sunset: { sky: ["#ff7a59", "#ffd28a"], hills: ["#8e3a8f", "#4b1f6b"], panel: "rgba(255,246,236,.9)", ink: "#4a1a4a", sub: "#9a4d7a", accent: "#d6246e", tile: "rgba(255,226,200,.95)", deco: "sunset" },
@@ -123,11 +123,13 @@ function tiles(c: Ctx, items: { value: string; label: string }[], x: number, y: 
 function chips(c: Ctx, labels: string[], x: number, y: number, w: number, size: number, p: Palette, maxRows = 3) {
   font(c, size, 700);
   let cx = x, cy = y, row = 1;
-  for (const l of labels) {
-    const cw = c.measureText(l).width + size * 1.1;
-    if (cx + cw > x + w) { row++; if (row > maxRows) break; cx = x; cy += size * 2; }
+  for (const raw of labels) {
+    const label = fit(c, raw, Math.max(28, w - size * 1.1), size, 700, Math.max(12, Math.round(size * 0.55)));
+    const cw = Math.min(w, c.measureText(label).width + size * 1.1);
+    if (cx + cw > x + w && cx > x) { row++; if (row > maxRows) break; cx = x; cy += size * 2; }
+    if (row > maxRows) break;
     c.fillStyle = p.tile; rr(c, cx, cy, cw, size * 1.6, size * 0.8); c.fill();
-    c.fillStyle = p.ink; c.textBaseline = "middle"; c.fillText(l, cx + size * 0.55, cy + size * 0.82); c.textBaseline = "alphabetic";
+    c.fillStyle = p.ink; c.textBaseline = "middle"; c.fillText(label, cx + size * 0.55, cy + size * 0.82); c.textBaseline = "alphabetic";
     cx += cw + size * 0.4;
   }
   return cy + size * 1.6;
@@ -141,117 +143,177 @@ export function drawCard(canvas: HTMLCanvasElement, r: Report, o: CardOptions) {
   FONT = (getComputedStyle(document.documentElement).getPropertyValue("--font-display") || "").trim() || "system-ui, sans-serif";
   const p = PALETTES[o.theme];
   const land = o.format === "landscape";
-  const s = land ? 0.62 : o.format === "square" ? 0.92 : 1;
+  const story = o.format === "story";
+  const pad = land ? 46 : 64;
+  const footerY = h - (land ? 38 : 54);
   scene(c, w, h, p);
   if (o.frame) { c.lineWidth = 10; c.strokeStyle = "rgba(255,255,255,.85)"; rr(c, 18, 18, w - 36, h - 36, 40); c.stroke(); }
-  const pad = land ? 44 : 64;
-  c.textBaseline = "alphabetic";
 
-  // Brand
-  font(c, 54 * s, 800); c.lineJoin = "round"; c.lineWidth = 12 * s; c.strokeStyle = "#4b1fa8"; c.fillStyle = "#fff4d6"; c.textAlign = land ? "left" : "center";
-  const bx = land ? pad : w / 2, by = pad + 48 * s;
-  c.strokeText("DevWrapped", bx, by); c.fillText("DevWrapped", bx, by);
-  const yw = c.measureText("DevWrapped").width;
-  font(c, 40 * s, 800); c.strokeStyle = "#4b1fa8"; c.lineWidth = 9 * s; c.fillStyle = "#ffc83d";
-  const yx = land ? bx + yw + 18 * s : bx + yw / 2 + 24 * s;
-  c.textAlign = "left"; c.strokeText("2026", yx, by); c.fillText("2026", yx, by);
+  // Brand lockup
+  const bx = land ? pad : w / 2;
+  const by = pad + (land ? 38 : 44);
+  c.textAlign = land ? "left" : "center";
+  c.lineJoin = "round";
+  font(c, land ? 38 : 54, 800);
+  c.lineWidth = land ? 9 : 12;
+  c.strokeStyle = "#4b1fa8";
+  c.fillStyle = "#fff4d6";
+  c.strokeText("DevWrapped", bx, by);
+  c.fillText("DevWrapped", bx, by);
+  const brandWidth = c.measureText("DevWrapped").width;
+  font(c, land ? 28 : 40, 800);
+  c.lineWidth = land ? 7 : 9;
+  c.fillStyle = "#ffc83d";
+  const yearX = land ? bx + brandWidth + 12 : bx + brandWidth / 2 + 22;
+  c.strokeText("2026", yearX, by);
+  c.fillText("2026", yearX, by);
 
-  const handle = `@${r.user.login}`;
+  const handle = "@" + r.user.login;
   const arch = archetype(r).name as string;
-  let top: number;
-  const colX = land ? pad : pad;
-  const colW = land ? w * 0.3 : w - pad * 2;
-  if (land) {
-    const cx = pad + colW / 2;
-    let y = by + 110 * s;
-    if (o.showAvatar) { avatar(c, o, cx, y + 40, 100 * s + 10, p); y += 100 * s + 120; }
-    c.fillStyle = "#fff"; c.textAlign = "center";
-    if (o.showName) { font(c, 40, 800); c.fillStyle = "#fff"; c.fillText(fit(c, handle, colW, 40, 800, 22), cx, y); y += 40; font(c, 24, 600); c.fillText(fit(c, arch, colW, 24, 600, 16), cx, y); }
-    c.textAlign = "left";
-    top = pad;
-    var px = w * 0.38, pw = w - px - pad, py = pad, ph = h - pad * 2; // eslint-disable-line no-var
-  } else {
-    let y = by + 40 * s;
-    const ar = (o.format === "story" ? 120 : 92) * 1;
-    if (o.showAvatar) { avatar(c, o, w / 2, y + ar + 10, ar, p); y += ar * 2 + 40; }
-    if (o.showName) {
-      c.textAlign = "center"; font(c, 46 * s, 800);
-      const label = fit(c, handle, colW - 80, 46 * s, 800, 24);
-      const tw = c.measureText(label).width + 70;
-      c.fillStyle = "rgba(255,255,255,.92)"; rr(c, w / 2 - tw / 2, y, tw, 70 * s, 35 * s); c.fill();
-      c.fillStyle = "#2a1457"; c.fillText(label, w / 2, y + 48 * s); c.textAlign = "left";
-      y += 70 * s + 20;
-    }
-    top = y; var px = pad, pw = w - pad * 2, py = top, ph = h - top - (o.format === "story" ? 190 : 130); // eslint-disable-line no-var
-  }
-  void colX; void top;
+  const asDate = new Date((r.asOf || "2026-12-31") + "T00:00:00Z");
+  const dateLabel = Number.isNaN(asDate.getTime()) ? r.asOf : asDate.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const periodLabel = (r.asOf || "").slice(5, 7) === "12" ? "through " + dateLabel : "as of " + dateLabel;
 
-  // Panel
+  let px: number, py: number, pw: number, ph: number;
+  if (land) {
+    const leftW = w * 0.29;
+    const cx = pad + leftW / 2;
+    let identityY = by + 76;
+    if (o.showAvatar) {
+      avatar(c, o, cx, identityY + 58, 58, p);
+      identityY += 142;
+    }
+    if (o.showName) {
+      c.textAlign = "center"; c.fillStyle = p.ink; font(c, 27, 800);
+      c.fillText(fit(c, handle, leftW, 27, 800, 17), cx, identityY + 8);
+    }
+    c.textAlign = "left";
+    px = w * 0.37; py = pad + 8; pw = w - px - pad; ph = h - pad * 2 - 8;
+  } else {
+    let identityY = by + 20;
+    const avatarR = story ? 76 : 56;
+    if (o.showAvatar) {
+      avatar(c, o, w / 2, identityY + avatarR, avatarR, p);
+      identityY += avatarR * 2 + 18;
+    }
+    if (o.showName) {
+      c.textAlign = "center"; font(c, story ? 44 : 36, 800);
+      const label = fit(c, handle, w - pad * 2 - 40, story ? 44 : 36, 800, 20);
+      const pillW = Math.min(w - pad * 2, c.measureText(label).width + 54);
+      const pillH = story ? 64 : 54;
+      c.fillStyle = "rgba(255,255,255,.94)";
+      rr(c, w / 2 - pillW / 2, identityY, pillW, pillH, pillH / 2); c.fill();
+      c.fillStyle = "#2a1457"; c.fillText(label, w / 2, identityY + pillH * 0.67);
+      identityY += pillH + 16;
+    }
+    c.textAlign = "left";
+    px = pad; py = identityY + 16; pw = w - pad * 2; ph = footerY - py - 18;
+  }
+
   c.save();
-  if (o.glow) { c.shadowColor = "rgba(255,120,220,.55)"; c.shadowBlur = 40; }
-  c.fillStyle = p.panel; rr(c, px, py, pw, ph, 44); c.fill();
+  if (o.glow) { c.shadowColor = "rgba(255,120,220,.45)"; c.shadowBlur = 34; }
+  c.fillStyle = p.panel; rr(c, px, py, pw, ph, land ? 30 : 42); c.fill();
   c.restore();
-  const ix = px + 36 * (land ? 0.8 : 1), iw = pw - 72 * (land ? 0.8 : 1);
-  let y = py + (land ? 52 : 70);
-  const vs = land ? 46 : o.format === "story" ? 74 : 54;
+
+  const ix = px + (land ? 28 : 36);
+  const iw = pw - (land ? 56 : 72);
+  let y = py + (land ? 44 : story ? 60 : 46);
+  const titleSize = land ? 22 : story ? 30 : 24;
+  const valueSize = land ? 34 : story ? 62 : 46;
+  const heading = (label: string) => {
+    c.fillStyle = p.sub; font(c, titleSize, 800); c.textAlign = "left";
+    c.fillText(label.toUpperCase(), ix, y);
+    y += land ? 30 : story ? 42 : 34;
+  };
   const stats = statValues(r);
-  const picked = o.stats.map((k) => stats[k]);
-  const heading = (t: string) => { c.fillStyle = p.sub; font(c, land ? 22 : 30, 800); c.fillText(t.toUpperCase(), ix, y); y += land ? 22 : 38; };
+  const picked = o.stats.map((key) => stats[key]);
 
   if (o.kind === "summary") {
-    c.fillStyle = p.ink; font(c, land ? 40 : 66, 800); c.fillText(fit(c, arch, iw, land ? 40 : 66, 800, 30), ix, y + (land ? 8 : 20)); y += land ? 32 : 62;
-    c.fillStyle = p.sub; font(c, land ? 20 : 28, 600); c.fillText(`Contributions through ${r.asOf}${r.sample ? " · FICTIONAL DEMO" : ""}`, ix, y + 10); y += land ? 30 : 56;
-    if (picked.length) y = tiles(c, picked.slice(0, land ? 4 : 6), ix, y, iw, land ? 4 : 3, land ? 104 : o.format === "story" ? 190 : 112, 16, p, vs) + 28;
-    else { c.fillStyle = p.sub; font(c, 26, 600); c.fillText("Select statistics to show them here.", ix, y + 30); y += 70; }
-    if (r.languages.length) { heading("Top languages"); chips(c, r.languages.slice(0, 5).map(([n]) => n), ix, y - 8, iw, land ? 20 : 30, p, 2); }
-    if (o.format === "story") {
-      const bY = py + ph - 64, bH = 200, bw = iw / 12, mx = Math.max(1, ...r.monthly.map((m) => m.total));
-      c.fillStyle = p.sub; font(c, 26, 800); c.fillText("CONTRIBUTIONS BY MONTH", ix, bY - bH - 30);
-      r.monthly.forEach((m, i) => { const bh = Math.max(5, (m.total / mx) * bH); c.fillStyle = m.available ? p.accent : p.tile; rr(c, ix + i * bw + 4, bY - bh, bw - 8, bh, 8); c.fill(); c.fillStyle = p.sub; c.textAlign = "center"; font(c, 22, 700); c.fillText(SHORT[i][0], ix + i * bw + bw / 2, bY + 30); c.textAlign = "left"; });
+    heading("Your year in code");
+    c.fillStyle = p.ink; font(c, land ? 36 : story ? 64 : 46, 800);
+    c.fillText(fit(c, arch, iw, land ? 36 : story ? 64 : 46, 800, 24), ix, y + (land ? 0 : 8));
+    y += land ? 46 : story ? 78 : 56;
+    c.fillStyle = p.sub; font(c, land ? 18 : story ? 28 : 21, 600);
+    c.fillText(fit(c, "Contributions " + periodLabel, iw, land ? 18 : story ? 28 : 21, 600, 15), ix, y);
+    y += land ? 26 : story ? 42 : 32;
+    if (picked.length) {
+      y = tiles(c, picked.slice(0, land ? 4 : 6), ix, y, iw, land ? 4 : 3, land ? 78 : story ? 142 : 88, land ? 10 : 14, p, valueSize) + (land ? 10 : 18);
+    } else {
+      c.fillStyle = p.sub; font(c, 22, 600); c.fillText("Choose statistics to include in your card.", ix, y + 24); y += 52;
+    }
+    if (r.languages.length && y < py + ph - 100) {
+      c.fillStyle = p.sub; font(c, land ? 17 : story ? 26 : 20, 800); c.fillText("TOP LANGUAGES", ix, y + 4); y += land ? 22 : 32;
+      y = chips(c, r.languages.slice(0, land ? 4 : 5).map(([name]) => name), ix, y, iw, land ? 18 : story ? 30 : 23, p, land ? 2 : story ? 3 : 2) + 8;
     }
   } else if (o.kind === "stats") {
     heading("Developer statistics");
-    if (picked.length) tiles(c, picked.slice(0, land ? 8 : 9), ix, y, iw, land ? 4 : 3, land ? 120 : o.format === "story" ? 230 : 120, 16, p, vs);
-    else { c.fillStyle = p.sub; font(c, 28, 600); c.fillText("Select statistics to show them here.", ix, y + 30); }
+    if (picked.length) tiles(c, picked.slice(0, land ? 8 : 9), ix, y, iw, land ? 4 : 3, land ? 94 : story ? 170 : 100, land ? 10 : 14, p, valueSize);
+    else { c.fillStyle = p.sub; font(c, 24, 600); c.fillText("Choose statistics to include in your card.", ix, y + 24); }
   } else if (o.kind === "skills") {
     heading("Technology signals");
-    const names = r.skills.slice(0, land ? 10 : 16).map((k) => k.name);
-    if (names.length) y = chips(c, names, ix, y, iw, land ? 22 : 36, p, land ? 4 : 9) + 30; else { c.fillStyle = p.sub; font(c, 28, 600); c.fillText("No technology signals were detected.", ix, y + 30); y += 60; }
-    c.fillStyle = p.sub; font(c, land ? 16 : 24, 600); c.fillText("Detected in public repos · not proof of mastery", ix, Math.min(py + ph - 34, y + 20));
+    const names = r.skills.slice(0, land ? 10 : 16).map((skill) => skill.name);
+    if (names.length) y = chips(c, names, ix, y, iw, land ? 19 : story ? 34 : 26, p, land ? 4 : story ? 8 : 4) + 20;
+    else { c.fillStyle = p.sub; font(c, 24, 600); c.fillText("No technology signals were detected.", ix, y + 24); y += 52; }
+    c.fillStyle = p.sub; font(c, land ? 15 : story ? 23 : 17, 600);
+    c.fillText(fit(c, "Detected in public repository metadata · not proof of mastery", iw, land ? 15 : story ? 23 : 17, 600, 13), ix, Math.min(py + ph - 26, y + 18));
   } else if (o.kind === "projects") {
     heading("Featured projects");
-    const list = [...r.repos].sort((a, b) => b.activity - a.activity).slice(0, land ? 3 : 5);
-    const rowH = land ? 100 : 120;
-    if (!list.length) { c.fillStyle = p.sub; font(c, 28, 600); c.fillText("No public projects with 2026 activity.", ix, y + 30); }
+    const list = [...r.repos].sort((a, b) => b.activity - a.activity).slice(0, land ? 3 : story ? 5 : 4);
+    const rowH = land ? 96 : story ? 142 : 104;
+    if (!list.length) { c.fillStyle = p.sub; font(c, 22, 600); c.fillText("No public projects with 2026 activity.", ix, y + 24); }
     list.forEach((repo, i) => {
-      const ry = y + i * (rowH + 12);
-      c.fillStyle = p.tile; rr(c, ix, ry, iw, rowH, 24); c.fill();
-      c.fillStyle = p.ink; c.fillText(fit(c, repo.name.split("/")[1] || repo.name, iw * 0.62, land ? 30 : 40, 800, 20), ix + 24, ry + rowH * 0.46);
-      c.fillStyle = p.sub; font(c, land ? 20 : 26, 600); c.fillText(fit(c, repo.language || repo.category || "", iw * 0.6, land ? 20 : 26, 600, 14), ix + 24, ry + rowH * 0.8);
-      c.textAlign = "right"; c.fillStyle = p.ink; font(c, land ? 26 : 34, 800); c.fillText(`${repo.activity.toLocaleString("en-US")}`, ix + iw - 24, ry + rowH * 0.5);
-      c.fillStyle = p.sub; font(c, land ? 16 : 22, 600); c.fillText("contributions", ix + iw - 24, ry + rowH * 0.82); c.textAlign = "left";
+      const ry = y + i * (rowH + (land ? 8 : 12));
+      c.fillStyle = p.tile; rr(c, ix, ry, iw, rowH, 22); c.fill();
+      c.fillStyle = p.ink; font(c, land ? 25 : story ? 38 : 28, 800);
+      c.fillText(fit(c, repo.name.split("/")[1] || repo.name, iw * 0.66, land ? 25 : story ? 38 : 28, 800, 18), ix + 20, ry + rowH * 0.42);
+      c.fillStyle = p.sub; font(c, land ? 17 : story ? 24 : 18, 600);
+      c.fillText(fit(c, repo.language || repo.category || "Public project", iw * 0.62, land ? 17 : story ? 24 : 18, 600, 13), ix + 20, ry + rowH * 0.76);
+      c.textAlign = "right"; c.fillStyle = p.ink; font(c, land ? 24 : story ? 34 : 26, 800);
+      c.fillText(repo.activity.toLocaleString("en-US"), ix + iw - 20, ry + rowH * 0.46);
+      c.fillStyle = p.sub; font(c, land ? 14 : story ? 19 : 15, 600);
+      const starNote = repo.stars > 0 ? " · " + repo.stars.toLocaleString("en-US") + "★ current" : "";
+      c.fillText(fit(c, "2026 contributions" + starNote, iw * 0.38, land ? 14 : story ? 19 : 15, 600, 11), ix + iw - 20, ry + rowH * 0.76);
+      c.textAlign = "left";
     });
   } else {
-    heading("2026 timeline");
-    const hl = timelineHighlights(r) as { short: string; note: string }[];
-    hl.forEach((it, i) => {
-      const ry = y + i * (land ? 62 : 92);
-      c.fillStyle = p.accent; rr(c, ix, ry, land ? 76 : 110, land ? 46 : 64, 22); c.fill();
-      c.fillStyle = "#fff"; c.textAlign = "center"; font(c, land ? 24 : 34, 800); c.fillText(it.short, ix + (land ? 38 : 55), ry + (land ? 32 : 44)); c.textAlign = "left";
-      c.fillStyle = p.ink; font(c, land ? 22 : 30, 700); c.fillText(fit(c, it.note, iw - (land ? 96 : 140), land ? 22 : 30, 700, 16), ix + (land ? 92 : 130), ry + (land ? 32 : 44));
+    heading("Timeline highlights");
+    const highlights = timelineHighlights(r) as { short: string; note: string }[];
+    highlights.slice(0, land ? 4 : 5).forEach((item, i) => {
+      const rowH = land ? 60 : story ? 88 : 62;
+      const ry = y + i * (rowH + 8);
+      c.fillStyle = p.accent; rr(c, ix, ry, land ? 64 : 88, land ? 42 : 54, 18); c.fill();
+      c.fillStyle = "#fff"; c.textAlign = "center"; font(c, land ? 19 : story ? 28 : 21, 800);
+      c.fillText(item.short, ix + (land ? 32 : 44), ry + (land ? 28 : 36));
+      c.textAlign = "left"; c.fillStyle = p.ink; font(c, land ? 18 : story ? 26 : 19, 700);
+      c.fillText(fit(c, item.note, iw - (land ? 82 : 108), land ? 18 : story ? 26 : 19, 700, 13), ix + (land ? 78 : 104), ry + (land ? 28 : 36));
     });
-    if (!hl.length) { c.fillStyle = p.sub; font(c, 28, 600); c.fillText("No recorded activity yet.", ix, y + 30); }
-    const barsY = py + ph - (land ? 36 : 56), barH = land ? 80 : 150, bw = iw / 12, max = Math.max(1, ...r.monthly.map((m) => m.total));
-    r.monthly.forEach((m, i) => { const bh = Math.max(4, (m.total / max) * barH); c.fillStyle = m.available ? p.accent : p.tile; rr(c, ix + i * bw + 4, barsY - bh, bw - 8, bh, 6); c.fill(); c.fillStyle = p.sub; c.textAlign = "center"; font(c, land ? 12 : 18, 700); c.fillText(SHORT[i][0], ix + i * bw + bw / 2, barsY + (land ? 16 : 24)); c.textAlign = "left"; });
+    if (!highlights.length) { c.fillStyle = p.sub; font(c, 22, 600); c.fillText("No recorded activity yet.", ix, y + 24); }
   }
 
-  // Footer
+  // A compact monthly activity chart uses the unused lower space in portrait cards.
+  if (!land && o.kind !== "timeline") {
+    const chartH = story ? 210 : 128;
+    const chartTop = py + ph - chartH - 20;
+    const baseY = chartTop + chartH - 28;
+    const barH = chartH - 72;
+    const barW = iw / 12;
+    const max = Math.max(1, ...r.monthly.map((m) => m.total));
+    c.fillStyle = p.sub; font(c, story ? 25 : 17, 800); c.textAlign = "left";
+    c.fillText("MONTHLY ACTIVITY", ix, chartTop + 22);
+    r.monthly.forEach((month, index) => {
+      const height = Math.max(3, (month.total / max) * barH);
+      const x = ix + index * barW + 3;
+      c.fillStyle = month.available ? p.accent : p.tile;
+      rr(c, x, baseY - height, Math.max(3, barW - 6), height, 6); c.fill();
+      c.fillStyle = p.sub; c.textAlign = "center"; font(c, story ? 18 : 11, 700);
+      c.fillText(SHORT[index][0], x + Math.max(3, barW - 6) / 2, baseY + 18);
+    });
+    c.textAlign = "left";
+  }
+
+  // Footer is branded, never the deployment hostname.
   c.textAlign = land ? "left" : "center";
-  c.fillStyle = "#fff"; font(c, land ? 20 : 28, 700);
-  const fx = land ? pad : w / 2;
-  const fy = h - (land ? 40 : 56);
-  const foot = r.sample ? "FICTIONAL DEMO · DevWrapped 2026" : "DevWrapped 2026 · from public GitHub data";
-  if (!land) { c.fillText(foot, fx, fy); font(c, 22, 600); c.fillStyle = "rgba(255,255,255,.9)"; c.fillText(fit(c, o.url.replace(/^https?:\/\//, ""), w - pad * 2, 22, 600, 14), fx, fy + 36); }
-  else { c.fillText(fit(c, foot, w * 0.32, 20, 700, 12), fx, fy); font(c, 16, 600); c.fillText(fit(c, o.url.replace(/^https?:\/\//, ""), w * 0.32, 16, 600, 11), fx, fy + 24); }
+  c.fillStyle = "#fff"; font(c, land ? 18 : 24, 800);
+  c.fillText(r.sample ? "FICTIONAL DEMO · DEVWRAPPED 2026" : "DEVWRAPPED 2026", land ? pad : w / 2, footerY);
   c.textAlign = "left";
 }
